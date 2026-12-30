@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert timing · Ledger Payment Bench</title>
+<meta name="description" content="Explore whether a gateway can learn when to spend one of its limited alerts on a pair of payments.">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="stylesheet" href="../live/live.css">
+<link rel="stylesheet" href="pacing.css">
+<script defer src="data.js"></script>
+<script defer src="pacing.js"></script>
+</head>
+<body>
+<a href="#results" class="skip">Skip to results</a>
+<header><div class="wrap row">
+<a class="brand" href="../"><img src="../mark.svg" alt="" width="32" height="32">Ledger Payment Bench</a>
+<nav aria-label="Related pages"><a href="../live/">Earlier experiment</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pacing-test">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<div class="intro">
+<div class="eyebrow"><i></i>ANET Lab <span>/</span> Stellar Core 30 <span>/</span> Alert timing</div>
+<h1>Spend an alert now or save it for later?</h1>
+<p>A gateway can review one in ten payment pairs. Its goal is to flag cases where only one payment meets its five-second deadline. See how a learned policy compares with simple rules on the same traffic.</p>
+</div>
+<p id="error">Interactive results require JavaScript and the recorded data. <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pacing-test/tables">Open the tables ↗</a></p>
+<div id="results" hidden>
+<section class="panel" aria-labelledby="heading">
+<div class="filters">
+<div><label for="group">Traffic or ledger setting</label>
+<select id="group">
+<option value="all">All runs</option>
+<option value="steady">Steady · 100 payments/s</option>
+<option value="surge">Surge · 120 and 240/s</option>
+<option value="A">A · 5.0 s / 1,000 operations</option>
+<option value="C">C · 4.5 s / 900 operations</option>
+</select></div>
+<div><div id="deadline" class="label">Deadline for an alert</div>
+<div class="seg" role="group" aria-labelledby="deadline">
+<button type="button" data-lead="before" aria-pressed="true">Before receipt</button>
+<button type="button" data-lead="lead250" aria-pressed="false">≥250 ms earlier</button>
+</div></div>
+<div><label for="other">Compare learned trees with</label><select id="other"></select></div>
+</div>
+<div class="layout">
+<div class="plot">
+<div class="row"><h2 id="heading">Which rule caught more cases?</h2><span class="tag">10 credits</span></div>
+<p class="note" id="population"></p>
+<div id="bars"></div>
+<p class="note" id="how"></p>
+</div>
+<aside aria-live="polite" aria-atomic="true">
+<div class="label">Learned trees minus</div><h3 id="reference"></h3>
+<p class="big"><strong id="gain"></strong> pp</p>
+<p id="range"></p><div id="axis" aria-hidden="true"></div><p id="wins" class="small"></p><p id="interpret" class="small"></p>
+</aside></div>
+<div class="strip"><strong id="verdict"></strong> The full pre-receipt test requires positive lower 95% bounds against all five controls and positive mean gains for each traffic profile and ledger setting. Changing this view does not change the test.</div>
+</section>
+<section class="panel padded">
+<div class="row"><h2>How much does advance knowledge change?</h2>
+<div><label for="model">Risk score</label><select id="model"><option value="boost">Boosted trees</option><option value="phase">Ledger phase</option><option value="grid">Phase × load</option></select></div></div>
+<p class="text">The first two rankings see future scores. Only the second obeys the credit limit. The live policies decide as payments arrive. Giving an optimizer the actual outcomes sets the highest possible recall within the budget.</p>
+<div id="bounds"></div>
+<p class="text" id="gap"></p>
+<p class="note">Hindsight uses the recorded decision times for comparison. Maximizing total score can miss actual cases. The learned policy also uses timing and load, so its gain can reflect a revised estimate of risk.</p>
+</section>
+<section class="panel padded" aria-labelledby="cluster-label">
+<div class="row"><h2 id="cluster-label">What if the same events were spread out?</h2><span class="tag">Exploratory replay</span></div>
+<p class="text">Even a rule that knows the outcomes can run out of credits when events arrive together. Keep the same number of events and the same credit rules. Move the events to different positions in the stream, then recompute the best possible recall.</p>
+<div id="cluster" aria-live="polite"></div>
+<p class="note" id="cluster-difference"></p>
+<p class="note">This panel follows the traffic and ledger filter. It ignores lead time so that each permutation has the same number of positives. It shows an upper bound, not a live prediction. We averaged 500 permutations per run, first within ledger-phase bins and then across all eligible positions. <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/pacing-test/clustering.py">Reproduce this check ↗</a></p>
+</section>
+<section class="panel padded">
+<div class="row"><h2>How busy did the gateway get?</h2><span class="label">Recorded alerts</span></div>
+<p class="text">Each rule earns one credit every tenth pair, can save ten and must end with none. Even with equal totals, alerts can arrive in bursts. Peak counts the most alerts in any one-second interval within a run.</p>
+<div class="scroll" role="region" aria-label="All ten-credit policies" tabindex="0"><table><thead><tr><th>Policy</th><th>Recall</th><th>Cases caught</th><th>Alerts</th><th>Peak / s</th></tr></thead><tbody id="policies"></tbody></table></div>
+<p class="note">Counts pool the selected runs. Recall gives equal weight to each run within a schedule and then to each schedule. A late alert consumes a credit and earns no hit.</p>
+</section>
+<section class="panel padded">
+<h2>Read the experiment</h2>
+<details><summary>What did each policy learn?</summary><p>Earlier runs supplied examples of when spending a credit would earn more than saving it. Three models learn that choice using a tree score, ledger phase or a phase and load table, plus the same timing, load and budget features. The five primary controls use an original tree cutoff, a recalibrated cutoff, a cutoff that falls as credits accumulate, and two fixed table rules.</p></details>
+<details><summary>How were the measurements made?</summary><p>Two Linux guests ran four validators. Three votes required both guests. The parent VM ran two submitters and an observer. All three shared a host. Each 30-second run excluded the first ten seconds from scoring. Alerts were recorded without changing payment routes. Receipt means the first successful ledger frame for either payment at the observer. The 250 ms view is a sensitivity check.</p></details>
+<details><summary>What can I verify?</summary><p>Each difference uses a paired 95% t interval over schedule means. The traffic profiles share the same schedules. The intervals describe this testbed. The separate <a href="../live/">earlier experiment</a> also varies the credit limit. Check the <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/pacing-test/design.md">trial design</a>, <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/pacing-test/oracle.md">hindsight calculations</a> and <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pacing-test/tables">records</a>.</p></details>
+</section>
+</div></main>
+<footer class="wrap row"><a href="../">← All experiments</a><a href="../live/">Earlier experiment</a><span>ANET Lab · Ledger Payment Bench</span></footer>
+</body></html>

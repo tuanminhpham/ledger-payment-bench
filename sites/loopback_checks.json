@@ -1,0 +1,163 @@
+{
+  "scope": "Integration only, all seven processes on one host. No SSH or physical identity verification. No cross-site data.",
+  "runs": [
+    {
+      "quorum": 4,
+      "observer": {
+        "ledgers": 18,
+        "setup_txs": 31,
+        "sent": 3000,
+        "included": 3000,
+        "successful": 3000,
+        "missing": 0,
+        "failed": 0,
+        "duplicates": 0,
+        "unique_sources": 3000,
+        "fee_stroops": 100,
+        "payment_stroops": 10000,
+        "burst_attempted": 1500,
+        "burst_successful": 1500,
+        "burst_within_5": 1281,
+        "shuffle_attempted": 1500,
+        "shuffle_successful": 1500,
+        "shuffle_within_5": 1297
+      },
+      "decisions_replayed": 1000,
+      "pre": {
+        "seq": 8,
+        "hash": "26387064d08d5a07c2598737b59ab6a7bd984476f25b0f10e483cf38d38a2f2b",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 4
+      },
+      "post": {
+        "seq": 19,
+        "hash": "113af4866f4865b5dc70f5037242383a52a29e079412de8890b2afe8faae3915",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 4
+      }
+    },
+    {
+      "quorum": 3,
+      "observer": {
+        "ledgers": 18,
+        "setup_txs": 31,
+        "sent": 3000,
+        "included": 3000,
+        "successful": 3000,
+        "missing": 0,
+        "failed": 0,
+        "duplicates": 0,
+        "unique_sources": 3000,
+        "fee_stroops": 100,
+        "payment_stroops": 10000,
+        "burst_attempted": 1500,
+        "burst_successful": 1500,
+        "burst_within_5": 1263,
+        "shuffle_attempted": 1500,
+        "shuffle_successful": 1500,
+        "shuffle_within_5": 1276
+      },
+      "decisions_replayed": 1000,
+      "pre": {
+        "seq": 8,
+        "hash": "dda7b1702db9b8b365bb81768afc6557390b49f1d9044b421b8c3712892d7b0c",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 3
+      },
+      "post": {
+        "seq": 19,
+        "hash": "5e224374a7d06a24d52d022aca855d23727b98b11258d48c1373f761a4674d62",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 3
+      }
+    }
+  ]
+}

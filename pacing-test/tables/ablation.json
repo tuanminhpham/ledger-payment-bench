@@ -1,0 +1,1178 @@
+{
+  "calibration": false,
+  "mean_recall": {
+    "fixed": 28.197325443651792,
+    "fixed_tuned": 28.25103548653349,
+    "no_balance": 28.442894269430678,
+    "no_clock": 29.42087053735794,
+    "pace": 29.43395799451848
+  },
+  "pace_minus_control": {
+    "fixed": {
+      "ci": [
+        -0.09216043070438107,
+        2.56542553243776
+      ],
+      "deltas": [
+        -0.4930760182861018,
+        0.09899482180932218,
+        4.832961764877311,
+        0.7934752390276927,
+        -0.21293564674206733,
+        0.5924657534246576,
+        1.2388565652722505,
+        3.512691012691014,
+        2.030711451049542,
+        3.1360619828929694,
+        2.2772772772772765,
+        -2.967893592893593
+      ],
+      "losses": 3,
+      "mean": 1.2366325508666893,
+      "seeds": [
+        7100,
+        7101,
+        7102,
+        7103,
+        7104,
+        7105,
+        7106,
+        7107,
+        7108,
+        7109,
+        7110,
+        7111
+      ],
+      "sign_p": 0.14599609375,
+      "ties": 0,
+      "wins": 9
+    },
+    "fixed_tuned": {
+      "ci": [
+        -0.5990550625982447,
+        2.9649000785682285
+      ],
+      "deltas": [
+        1.8643214861702266,
+        0.14434629573222324,
+        4.8990936643935425,
+        -0.669677932093169,
+        -1.2010915481330593,
+        -0.6198630136986303,
+        4.352034363245126,
+        1.8592518592518603,
+        0.9844117368739056,
+        2.978855751743076,
+        4.341841841841841,
+        -4.7384544095070416
+      ],
+      "losses": 4,
+      "mean": 1.1829225079849919,
+      "seeds": [
+        7100,
+        7101,
+        7102,
+        7103,
+        7104,
+        7105,
+        7106,
+        7107,
+        7108,
+        7109,
+        7110,
+        7111
+      ],
+      "sign_p": 0.3876953125,
+      "ties": 0,
+      "wins": 8
+    },
+    "no_balance": {
+      "ci": [
+        -0.4571694553413189,
+        2.4392969055169242
+      ],
+      "deltas": [
+        -2.5338923448167145,
+        0.09899482180932218,
+        4.7587427872005605,
+        1.02283303719283,
+        -0.21293564674206733,
+        0.004566210045663155,
+        1.3509641885906358,
+        3.512691012691014,
+        2.030711451049542,
+        2.319224018167681,
+        2.5087587587587583,
+        -2.967893592893593
+      ],
+      "losses": 3,
+      "mean": 0.9910637250878026,
+      "seeds": [
+        7100,
+        7101,
+        7102,
+        7103,
+        7104,
+        7105,
+        7106,
+        7107,
+        7108,
+        7109,
+        7110,
+        7111
+      ],
+      "sign_p": 0.14599609375,
+      "ties": 0,
+      "wins": 9
+    },
+    "no_clock": {
+      "ci": [
+        -0.45933850887861055,
+        0.48551342319969587
+      ],
+      "deltas": [
+        0.358688930117502,
+        1.4402759445403381,
+        0.9761321909424727,
+        -0.31417334493720617,
+        -0.18248175182481763,
+        -0.0742009132420085,
+        -0.8789957739274659,
+        -0.5827505827505828,
+        -0.2281854691493228,
+        0.7051099040535664,
+        0.0,
+        -1.0623696478959639
+      ],
+      "losses": 7,
+      "mean": 0.01308745716054264,
+      "seeds": [
+        7100,
+        7101,
+        7102,
+        7103,
+        7104,
+        7105,
+        7106,
+        7107,
+        7108,
+        7109,
+        7110,
+        7111
+      ],
+      "sign_p": 0.548828125,
+      "ties": 1,
+      "wins": 4
+    }
+  },
+  "runs": [
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 13,
+        "fixed_tuned": 13,
+        "no_balance": 13,
+        "no_clock": 15,
+        "pace": 15
+      },
+      "events": 45,
+      "mode": "steady",
+      "recall": {
+        "fixed": 28.88888888888889,
+        "fixed_tuned": 28.88888888888889,
+        "no_balance": 28.88888888888889,
+        "no_clock": 33.333333333333336,
+        "pace": 33.333333333333336
+      },
+      "seed": 7100
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 15,
+        "fixed_tuned": 15,
+        "no_balance": 19,
+        "no_clock": 12,
+        "pace": 13
+      },
+      "events": 49,
+      "mode": "steady",
+      "recall": {
+        "fixed": 30.612244897959183,
+        "fixed_tuned": 30.612244897959183,
+        "no_balance": 38.775510204081634,
+        "no_clock": 24.489795918367346,
+        "pace": 26.53061224489796
+      },
+      "seed": 7100
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 26,
+        "fixed_tuned": 25,
+        "no_balance": 26,
+        "no_clock": 28,
+        "pace": 27
+      },
+      "events": 165,
+      "mode": "surge",
+      "recall": {
+        "fixed": 15.757575757575758,
+        "fixed_tuned": 15.151515151515152,
+        "no_balance": 15.757575757575758,
+        "no_clock": 16.96969696969697,
+        "pace": 16.363636363636363
+      },
+      "seed": 7100
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 24,
+        "fixed_tuned": 15,
+        "no_balance": 24,
+        "no_clock": 21,
+        "pace": 21
+      },
+      "events": 102,
+      "mode": "surge",
+      "recall": {
+        "fixed": 23.529411764705884,
+        "fixed_tuned": 14.705882352941176,
+        "no_balance": 23.529411764705884,
+        "no_clock": 20.58823529411765,
+        "pace": 20.58823529411765
+      },
+      "seed": 7100
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 27,
+        "fixed_tuned": 28,
+        "no_balance": 27,
+        "no_clock": 24,
+        "pace": 25
+      },
+      "events": 49,
+      "mode": "steady",
+      "recall": {
+        "fixed": 55.10204081632653,
+        "fixed_tuned": 57.142857142857146,
+        "no_balance": 55.10204081632653,
+        "no_clock": 48.97959183673469,
+        "pace": 51.02040816326531
+      },
+      "seed": 7101
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 25,
+        "fixed_tuned": 25,
+        "no_balance": 25,
+        "no_clock": 28,
+        "pace": 28
+      },
+      "events": 67,
+      "mode": "steady",
+      "recall": {
+        "fixed": 37.3134328358209,
+        "fixed_tuned": 37.3134328358209,
+        "no_balance": 37.3134328358209,
+        "no_clock": 41.791044776119406,
+        "pace": 41.791044776119406
+      },
+      "seed": 7101
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 26,
+        "fixed_tuned": 26,
+        "no_balance": 26,
+        "no_clock": 23,
+        "pace": 26
+      },
+      "events": 134,
+      "mode": "surge",
+      "recall": {
+        "fixed": 19.402985074626866,
+        "fixed_tuned": 19.402985074626866,
+        "no_balance": 19.402985074626866,
+        "no_clock": 17.16417910447761,
+        "pace": 19.402985074626866
+      },
+      "seed": 7101
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 28,
+        "fixed_tuned": 25,
+        "no_balance": 28,
+        "no_clock": 26,
+        "pace": 28
+      },
+      "events": 135,
+      "mode": "surge",
+      "recall": {
+        "fixed": 20.74074074074074,
+        "fixed_tuned": 18.51851851851852,
+        "no_balance": 20.74074074074074,
+        "no_clock": 19.25925925925926,
+        "pace": 20.74074074074074
+      },
+      "seed": 7101
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 18,
+        "fixed_tuned": 17,
+        "no_balance": 19,
+        "no_clock": 22,
+        "pace": 22
+      },
+      "events": 75,
+      "mode": "steady",
+      "recall": {
+        "fixed": 24.0,
+        "fixed_tuned": 22.666666666666668,
+        "no_balance": 25.333333333333332,
+        "no_clock": 29.333333333333332,
+        "pace": 29.333333333333332
+      },
+      "seed": 7102
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 15,
+        "fixed_tuned": 12,
+        "no_balance": 12,
+        "no_clock": 18,
+        "pace": 18
+      },
+      "events": 56,
+      "mode": "steady",
+      "recall": {
+        "fixed": 26.785714285714285,
+        "fixed_tuned": 21.428571428571427,
+        "no_balance": 21.428571428571427,
+        "no_clock": 32.142857142857146,
+        "pace": 32.142857142857146
+      },
+      "seed": 7102
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 13,
+        "fixed_tuned": 14,
+        "no_balance": 14,
+        "no_clock": 13,
+        "pace": 15
+      },
+      "events": 86,
+      "mode": "surge",
+      "recall": {
+        "fixed": 15.116279069767442,
+        "fixed_tuned": 16.27906976744186,
+        "no_balance": 16.27906976744186,
+        "no_clock": 15.116279069767442,
+        "pace": 17.441860465116278
+      },
+      "seed": 7102
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 28,
+        "fixed_tuned": 38,
+        "no_balance": 34,
+        "no_clock": 37,
+        "pace": 40
+      },
+      "events": 190,
+      "mode": "surge",
+      "recall": {
+        "fixed": 14.736842105263158,
+        "fixed_tuned": 20.0,
+        "no_balance": 17.894736842105264,
+        "no_clock": 19.473684210526315,
+        "pace": 21.05263157894737
+      },
+      "seed": 7102
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 18,
+        "fixed_tuned": 17,
+        "no_balance": 18,
+        "no_clock": 19,
+        "pace": 18
+      },
+      "events": 40,
+      "mode": "steady",
+      "recall": {
+        "fixed": 45.0,
+        "fixed_tuned": 42.5,
+        "no_balance": 45.0,
+        "no_clock": 47.5,
+        "pace": 45.0
+      },
+      "seed": 7103
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 17,
+        "fixed_tuned": 17,
+        "no_balance": 17,
+        "no_clock": 17,
+        "pace": 18
+      },
+      "events": 33,
+      "mode": "steady",
+      "recall": {
+        "fixed": 51.515151515151516,
+        "fixed_tuned": 51.515151515151516,
+        "no_balance": 51.515151515151516,
+        "no_clock": 51.515151515151516,
+        "pace": 54.54545454545455
+      },
+      "seed": 7103
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 22,
+        "fixed_tuned": 20,
+        "no_balance": 22,
+        "no_clock": 20,
+        "pace": 19
+      },
+      "events": 115,
+      "mode": "surge",
+      "recall": {
+        "fixed": 19.130434782608695,
+        "fixed_tuned": 17.391304347826086,
+        "no_balance": 19.130434782608695,
+        "no_clock": 17.391304347826086,
+        "pace": 16.52173913043478
+      },
+      "seed": 7103
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 18,
+        "fixed_tuned": 29,
+        "no_balance": 17,
+        "no_clock": 22,
+        "pace": 21
+      },
+      "events": 109,
+      "mode": "surge",
+      "recall": {
+        "fixed": 16.513761467889907,
+        "fixed_tuned": 26.605504587155963,
+        "no_balance": 15.596330275229358,
+        "no_clock": 20.18348623853211,
+        "pace": 19.26605504587156
+      },
+      "seed": 7103
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 32,
+        "fixed_tuned": 31,
+        "no_balance": 32,
+        "no_clock": 30,
+        "pace": 30
+      },
+      "events": 53,
+      "mode": "steady",
+      "recall": {
+        "fixed": 60.37735849056604,
+        "fixed_tuned": 58.490566037735846,
+        "no_balance": 60.37735849056604,
+        "no_clock": 56.60377358490566,
+        "pace": 56.60377358490566
+      },
+      "seed": 7104
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 17,
+        "fixed_tuned": 17,
+        "no_balance": 17,
+        "no_clock": 18,
+        "pace": 18
+      },
+      "events": 36,
+      "mode": "steady",
+      "recall": {
+        "fixed": 47.22222222222222,
+        "fixed_tuned": 47.22222222222222,
+        "no_balance": 47.22222222222222,
+        "no_clock": 50.0,
+        "pace": 50.0
+      },
+      "seed": 7104
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 8,
+        "fixed_tuned": 8,
+        "no_balance": 8,
+        "no_clock": 7,
+        "pace": 7
+      },
+      "events": 76,
+      "mode": "surge",
+      "recall": {
+        "fixed": 10.526315789473685,
+        "fixed_tuned": 10.526315789473685,
+        "no_balance": 10.526315789473685,
+        "no_clock": 9.210526315789474,
+        "pace": 9.210526315789474
+      },
+      "seed": 7104
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 31,
+        "fixed_tuned": 39,
+        "no_balance": 31,
+        "no_clock": 34,
+        "pace": 33
+      },
+      "events": 137,
+      "mode": "surge",
+      "recall": {
+        "fixed": 22.62773722627737,
+        "fixed_tuned": 28.467153284671532,
+        "no_balance": 22.62773722627737,
+        "no_clock": 24.817518248175183,
+        "pace": 24.087591240875913
+      },
+      "seed": 7104
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 15,
+        "fixed_tuned": 15,
+        "no_balance": 15,
+        "no_clock": 17,
+        "pace": 17
+      },
+      "events": 40,
+      "mode": "steady",
+      "recall": {
+        "fixed": 37.5,
+        "fixed_tuned": 37.5,
+        "no_balance": 37.5,
+        "no_clock": 42.5,
+        "pace": 42.5
+      },
+      "seed": 7105
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 35,
+        "fixed_tuned": 35,
+        "no_balance": 36,
+        "no_clock": 33,
+        "pace": 32
+      },
+      "events": 60,
+      "mode": "steady",
+      "recall": {
+        "fixed": 58.333333333333336,
+        "fixed_tuned": 58.333333333333336,
+        "no_balance": 60.0,
+        "no_clock": 55.0,
+        "pace": 53.333333333333336
+      },
+      "seed": 7105
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 25,
+        "fixed_tuned": 23,
+        "no_balance": 25,
+        "no_clock": 26,
+        "pace": 26
+      },
+      "events": 100,
+      "mode": "surge",
+      "recall": {
+        "fixed": 25.0,
+        "fixed_tuned": 23.0,
+        "no_balance": 25.0,
+        "no_clock": 26.0,
+        "pace": 26.0
+      },
+      "seed": 7105
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 25,
+        "fixed_tuned": 35,
+        "no_balance": 26,
+        "no_clock": 25,
+        "pace": 27
+      },
+      "events": 146,
+      "mode": "surge",
+      "recall": {
+        "fixed": 17.123287671232877,
+        "fixed_tuned": 23.972602739726028,
+        "no_balance": 17.80821917808219,
+        "no_clock": 17.123287671232877,
+        "pace": 18.493150684931507
+      },
+      "seed": 7105
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 29,
+        "fixed_tuned": 26,
+        "no_balance": 29,
+        "no_clock": 27,
+        "pace": 26
+      },
+      "events": 86,
+      "mode": "steady",
+      "recall": {
+        "fixed": 33.72093023255814,
+        "fixed_tuned": 30.232558139534884,
+        "no_balance": 33.72093023255814,
+        "no_clock": 31.3953488372093,
+        "pace": 30.232558139534884
+      },
+      "seed": 7106
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 25,
+        "fixed_tuned": 25,
+        "no_balance": 25,
+        "no_clock": 36,
+        "pace": 36
+      },
+      "events": 78,
+      "mode": "steady",
+      "recall": {
+        "fixed": 32.05128205128205,
+        "fixed_tuned": 32.05128205128205,
+        "no_balance": 32.05128205128205,
+        "no_clock": 46.15384615384615,
+        "pace": 46.15384615384615
+      },
+      "seed": 7106
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 45,
+        "fixed_tuned": 42,
+        "no_balance": 44,
+        "no_clock": 44,
+        "pace": 43
+      },
+      "events": 223,
+      "mode": "surge",
+      "recall": {
+        "fixed": 20.179372197309416,
+        "fixed_tuned": 18.83408071748879,
+        "no_balance": 19.730941704035875,
+        "no_clock": 19.730941704035875,
+        "pace": 19.282511210762333
+      },
+      "seed": 7106
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 29,
+        "fixed_tuned": 21,
+        "no_balance": 29,
+        "no_clock": 26,
+        "pace": 24
+      },
+      "events": 105,
+      "mode": "surge",
+      "recall": {
+        "fixed": 27.61904761904762,
+        "fixed_tuned": 20.0,
+        "no_balance": 27.61904761904762,
+        "no_clock": 24.761904761904763,
+        "pace": 22.857142857142858
+      },
+      "seed": 7106
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 5,
+        "fixed_tuned": 5,
+        "no_balance": 5,
+        "no_clock": 5,
+        "pace": 6
+      },
+      "events": 66,
+      "mode": "steady",
+      "recall": {
+        "fixed": 7.575757575757576,
+        "fixed_tuned": 7.575757575757576,
+        "no_balance": 7.575757575757576,
+        "no_clock": 7.575757575757576,
+        "pace": 9.090909090909092
+      },
+      "seed": 7107
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 14,
+        "fixed_tuned": 14,
+        "no_balance": 14,
+        "no_clock": 23,
+        "pace": 21
+      },
+      "events": 52,
+      "mode": "steady",
+      "recall": {
+        "fixed": 26.923076923076923,
+        "fixed_tuned": 26.923076923076923,
+        "no_balance": 26.923076923076923,
+        "no_clock": 44.23076923076923,
+        "pace": 40.38461538461539
+      },
+      "seed": 7107
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 15,
+        "fixed_tuned": 18,
+        "no_balance": 15,
+        "no_clock": 15,
+        "pace": 15
+      },
+      "events": 63,
+      "mode": "surge",
+      "recall": {
+        "fixed": 23.80952380952381,
+        "fixed_tuned": 28.571428571428573,
+        "no_balance": 23.80952380952381,
+        "no_clock": 23.80952380952381,
+        "pace": 23.80952380952381
+      },
+      "seed": 7107
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 24,
+        "fixed_tuned": 26,
+        "no_balance": 24,
+        "no_clock": 23,
+        "pace": 23
+      },
+      "events": 108,
+      "mode": "surge",
+      "recall": {
+        "fixed": 22.22222222222222,
+        "fixed_tuned": 24.074074074074073,
+        "no_balance": 22.22222222222222,
+        "no_clock": 21.296296296296298,
+        "pace": 21.296296296296298
+      },
+      "seed": 7107
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 13,
+        "fixed_tuned": 13,
+        "no_balance": 13,
+        "no_clock": 15,
+        "pace": 15
+      },
+      "events": 46,
+      "mode": "steady",
+      "recall": {
+        "fixed": 28.26086956521739,
+        "fixed_tuned": 28.26086956521739,
+        "no_balance": 28.26086956521739,
+        "no_clock": 32.608695652173914,
+        "pace": 32.608695652173914
+      },
+      "seed": 7108
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 23,
+        "fixed_tuned": 25,
+        "no_balance": 23,
+        "no_clock": 25,
+        "pace": 24
+      },
+      "events": 66,
+      "mode": "steady",
+      "recall": {
+        "fixed": 34.84848484848485,
+        "fixed_tuned": 37.878787878787875,
+        "no_balance": 34.84848484848485,
+        "no_clock": 37.878787878787875,
+        "pace": 36.36363636363637
+      },
+      "seed": 7108
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 30,
+        "fixed_tuned": 31,
+        "no_balance": 30,
+        "no_clock": 33,
+        "pace": 33
+      },
+      "events": 181,
+      "mode": "surge",
+      "recall": {
+        "fixed": 16.574585635359117,
+        "fixed_tuned": 17.12707182320442,
+        "no_balance": 16.574585635359117,
+        "no_clock": 18.23204419889503,
+        "pace": 18.23204419889503
+      },
+      "seed": 7108
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 24,
+        "fixed_tuned": 25,
+        "no_balance": 24,
+        "no_clock": 24,
+        "pace": 25
+      },
+      "events": 166,
+      "mode": "surge",
+      "recall": {
+        "fixed": 14.457831325301205,
+        "fixed_tuned": 15.060240963855422,
+        "no_balance": 14.457831325301205,
+        "no_clock": 14.457831325301205,
+        "pace": 15.060240963855422
+      },
+      "seed": 7108
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 22,
+        "fixed_tuned": 22,
+        "no_balance": 22,
+        "no_clock": 25,
+        "pace": 25
+      },
+      "events": 54,
+      "mode": "steady",
+      "recall": {
+        "fixed": 40.74074074074074,
+        "fixed_tuned": 40.74074074074074,
+        "no_balance": 40.74074074074074,
+        "no_clock": 46.2962962962963,
+        "pace": 46.2962962962963
+      },
+      "seed": 7109
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 19,
+        "fixed_tuned": 20,
+        "no_balance": 21,
+        "no_clock": 21,
+        "pace": 22
+      },
+      "events": 71,
+      "mode": "steady",
+      "recall": {
+        "fixed": 26.760563380281692,
+        "fixed_tuned": 28.169014084507044,
+        "no_balance": 29.577464788732396,
+        "no_clock": 29.577464788732396,
+        "pace": 30.985915492957748
+      },
+      "seed": 7109
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 24,
+        "fixed_tuned": 26,
+        "no_balance": 24,
+        "no_clock": 24,
+        "pace": 25
+      },
+      "events": 104,
+      "mode": "surge",
+      "recall": {
+        "fixed": 23.076923076923077,
+        "fixed_tuned": 25.0,
+        "no_balance": 23.076923076923077,
+        "no_clock": 23.076923076923077,
+        "pace": 24.03846153846154
+      },
+      "seed": 7109
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 45,
+        "fixed_tuned": 39,
+        "no_balance": 46,
+        "no_clock": 48,
+        "pace": 49
+      },
+      "events": 222,
+      "mode": "surge",
+      "recall": {
+        "fixed": 20.27027027027027,
+        "fixed_tuned": 17.56756756756757,
+        "no_balance": 20.72072072072072,
+        "no_clock": 21.62162162162162,
+        "pace": 22.07207207207207
+      },
+      "seed": 7109
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 10,
+        "fixed_tuned": 10,
+        "no_balance": 10,
+        "no_clock": 10,
+        "pace": 10
+      },
+      "events": 36,
+      "mode": "steady",
+      "recall": {
+        "fixed": 27.77777777777778,
+        "fixed_tuned": 27.77777777777778,
+        "no_balance": 27.77777777777778,
+        "no_clock": 27.77777777777778,
+        "pace": 27.77777777777778
+      },
+      "seed": 7110
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 7,
+        "fixed_tuned": 6,
+        "no_balance": 7,
+        "no_clock": 9,
+        "pace": 9
+      },
+      "events": 37,
+      "mode": "steady",
+      "recall": {
+        "fixed": 18.91891891891892,
+        "fixed_tuned": 16.216216216216218,
+        "no_balance": 18.91891891891892,
+        "no_clock": 24.324324324324323,
+        "pace": 24.324324324324323
+      },
+      "seed": 7110
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 14,
+        "fixed_tuned": 16,
+        "no_balance": 13,
+        "no_clock": 16,
+        "pace": 16
+      },
+      "events": 108,
+      "mode": "surge",
+      "recall": {
+        "fixed": 12.962962962962964,
+        "fixed_tuned": 14.814814814814815,
+        "no_balance": 12.037037037037036,
+        "no_clock": 14.814814814814815,
+        "pace": 14.814814814814815
+      },
+      "seed": 7110
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 23,
+        "fixed_tuned": 11,
+        "no_balance": 23,
+        "no_clock": 26,
+        "pace": 26
+      },
+      "events": 162,
+      "mode": "surge",
+      "recall": {
+        "fixed": 14.197530864197532,
+        "fixed_tuned": 6.790123456790123,
+        "no_balance": 14.197530864197532,
+        "no_clock": 16.049382716049383,
+        "pace": 16.049382716049383
+      },
+      "seed": 7110
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "A",
+      "caught": {
+        "fixed": 18,
+        "fixed_tuned": 19,
+        "no_balance": 18,
+        "no_clock": 16,
+        "pace": 15
+      },
+      "events": 24,
+      "mode": "steady",
+      "recall": {
+        "fixed": 75.0,
+        "fixed_tuned": 79.16666666666667,
+        "no_balance": 75.0,
+        "no_clock": 66.66666666666667,
+        "pace": 62.5
+      },
+      "seed": 7111
+    },
+    {
+      "alerts_per_method": 100,
+      "arm": "C",
+      "caught": {
+        "fixed": 31,
+        "fixed_tuned": 29,
+        "no_balance": 31,
+        "no_clock": 30,
+        "pace": 31
+      },
+      "events": 76,
+      "mode": "steady",
+      "recall": {
+        "fixed": 40.78947368421053,
+        "fixed_tuned": 38.1578947368421,
+        "no_balance": 40.78947368421053,
+        "no_clock": 39.473684210526315,
+        "pace": 40.78947368421053
+      },
+      "seed": 7111
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "A",
+      "caught": {
+        "fixed": 28,
+        "fixed_tuned": 34,
+        "no_balance": 28,
+        "no_clock": 28,
+        "pace": 26
+      },
+      "events": 143,
+      "mode": "surge",
+      "recall": {
+        "fixed": 19.58041958041958,
+        "fixed_tuned": 23.776223776223777,
+        "no_balance": 19.58041958041958,
+        "no_clock": 19.58041958041958,
+        "pace": 18.181818181818183
+      },
+      "seed": 7111
+    },
+    {
+      "alerts_per_method": 180,
+      "arm": "C",
+      "caught": {
+        "fixed": 33,
+        "fixed_tuned": 35,
+        "no_balance": 33,
+        "no_clock": 36,
+        "pace": 36
+      },
+      "events": 148,
+      "mode": "surge",
+      "recall": {
+        "fixed": 22.2972972972973,
+        "fixed_tuned": 23.64864864864865,
+        "no_balance": 22.2972972972973,
+        "no_clock": 24.324324324324323,
+        "pace": 24.324324324324323
+      },
+      "seed": 7111
+    }
+  ]
+}

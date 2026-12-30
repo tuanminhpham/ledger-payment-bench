@@ -1,5 +1,13 @@
 # Do faster ledgers mean faster payments?
 
+[**Explore the allocation trial**](https://tuanminhpham.github.io/ledger-payment-bench/pacing/) · [Locked design](https://github.com/tuanminhpham/ledger-payment-bench/blob/2b845748721c85ad6de6be31548add54069e62e5/pacing-test/design.md) · [Raw records](pacing-test/tables/) · [Three-site protocol](sites/)
+
+**When should a gateway save its next alert?** We tested a learned spending rule on 67,200 pairs during 48 fresh Stellar Core runs. Every rule spent exactly 6,720 alerts. The learned rule caught 29.43% of pairs with one payment on time before either payment was observed. The previous cutoff caught 25.51%, a recalibrated cutoff 27.16% and a credit-dependent cutoff 25.33%. These are unweighted means across runs.
+
+**What did learning add?** The learned policy minus the recalibrated cutoff was +2.28 [−2.56, +7.11] percentage points, with a paired 95% interval across twelve schedules. The learned policy did not clear the five-control test. Its gain over the recalibrated cutoff remained uncertain. [Compare the controls and the replay](pacing-test/). The three virtual machines in each experiment shared a physical host. We have no cross-region measurement.
+
+## Earlier streaming experiment
+
 [**Explore live alerts**](https://tuanminhpham.github.io/ledger-payment-bench/live/) · [Data and verification](live-test/) · [Fixed design](https://github.com/tuanminhpham/ledger-payment-bench/blob/0da776b807e72ce877b5527631c6cc9184035469/live-test/design.md) · [All 48 trials](live-test/tables/outcomes.csv)
 
 **Which pairs can a gateway identify before either payment is observed?** In 12 jobs, a quorum had to span two guest machines. We recorded 201,600 payments and 67,200 real-time decisions for each policy. With 6,720 review slots and room to save ten unused credits, boosted trees caught **25.20%** of uneven pairs versus **26.62%** for the phase and load table. The primary comparison did not pass its prespecified rule.
@@ -61,7 +69,7 @@ Across four schedule means, the exploratory 95% t interval was **−1.81 to +2.0
 
 ## What the measurements cover
 
-The repository contains 940,200 distinct attempts across 192 runs. The [distributed check](live-test/) contributes 201,600 in 48 runs. The [transfer test](transfer-test/) adds 201,600 in 48 runs and the [alert check](alert-test/) another 134,400 in 32 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
+The repository contains 1,141,800 distinct payments across 240 experimental runs. The [allocation trial](pacing-test/) contributes 201,600 in 48 runs. Two one-host [integration checks](sites/loopback_checks.json) are excluded. The [distributed check](live-test/) contributes 201,600 in 48 runs. The [transfer test](transfer-test/) adds 201,600 in 48 runs and the [alert check](alert-test/) another 134,400 in 32 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
 
 Payments sharing a ledger are dependent. Four networks ran concurrently on one host in each follow-up schedule. Dispatch lag varied. The periodic baseline was recorded separately, and keeping a cap of 1,000 operations per ledger changes nominal capacity per second when the target changes. These measurements cannot isolate a single cause or predict public-network performance.
 
