@@ -11,13 +11,13 @@ permissions:
 
 jobs:
   measure:
-    name: VM check ${{ matrix.seed }}
+    name: Online schedule ${{ matrix.seed }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        seed: [6000]
+        seed: [6100, 6101, 6102, 6103, 6104, 6105, 6106, 6107, 6108, 6109, 6110, 6111]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           VMROOT="$RUNNER_TEMP/vms" CORE_RUNTIME="$RUNNER_TEMP/runtime" bash live-test/vm/setup.sh
-      - name: Check the private network
+      - name: Run the live policies and check observer XDR
         env:
           SEED: ${{ matrix.seed }}
         run: |
@@ -71,5 +71,18 @@ jobs:
           ' bridge "$RUNNER_TEMP" "$SEED" <<'MEASURE'
           umask 077
           trap 'kill $(cat "$VMROOT"/{1,2}/qemu.pid) 2>/dev/null || true' EXIT
-          python3 -u distributed.py
+          bash campaign.sh "$SEED"
           MEASURE
+
+      - name: Save only validated measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vm-measurements-${{ matrix.seed }}
+          path: |
+            live-test/export/attempts.csv.zip
+            live-test/export/decisions.jsonl.zip
+            live-test/export/runs.csv
+            live-test/export/verified.jsonl
+            live-test/export/network.jsonl
+          if-no-files-found: error
+          retention-days: 14
