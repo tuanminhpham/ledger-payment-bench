@@ -1,8 +1,20 @@
 # Do faster ledgers mean faster payments?
 
+[**Explore service-time selection**](https://tuanminhpham.github.io/ledger-payment-bench/trace/) · [Study design](https://github.com/tuanminhpham/ledger-payment-bench/blob/c89b365fc2d1d31e92b9dbf6a93ebd96353c3a47/trace-test/design.md) · [Measured trials](trace-test/) · [Three-host runner](trace-sites/)
+
+**Which pair should a free trace worker choose?** A gateway can take only five queue snapshots a second. We compared nine online policies on 32 new schedules with 672,000 synthetic payments in 128 private Stellar Core runs. Each 30-second stream has ten seconds of warm-up. Each method has access to the same 100 opportunities per stream.
+
+**At five starts/s**, the adaptive score caught 9.21% of pairs with exactly one timely receipt, compared with 9.20% for a fixed clock tuned on historical data. The mean paired difference was +0.008 [−0.183, +0.198] percentage points. The adaptive score did not outperform the tuned clock in the primary test.
+
+**When service alternated between two and eight starts/s**, the adaptive score caught 8.95% versus 8.76% with the tuned clock. Changing the rate input alone contributed +0.011 [−0.026, +0.048] points relative to holding that input at five. None of the five secondary comparisons passed Holm correction.
+
+The best reason to change the service policy comes from a descriptive replay. At five slots/s, serving the older queued alerts in arrival order caught 1.64%. Selecting a pair when service was available caught about 9.2% with either method. The algorithms and eligibility rules also differ. [Inspect the controls, queue readings and offline ceiling](trace-test/). Each job ran on one physical host with two validator guests and a parent VM. The [physical protocol](trace-sites/) has local integration checks only.
+
+## Earlier study of traffic bursts
+
 [**Explore the burst trial**](https://tuanminhpham.github.io/ledger-payment-bench/burst/) · [Locked design](https://github.com/tuanminhpham/ledger-payment-bench/blob/21ff0ab17c36e46e5b4d092ae3971fb8bdf33d1b/burst-test/design.md) · [Paired measurements](burst-test/tables/) · [Test the model](burst-test/burst.md)
 
-**Do warnings survive a traffic spike?** The new policy estimates when a pair is most likely to have one timely payment. It can save up to ten reviews for that window. In 108 private Stellar Core runs, each of 14 policies spent exactly 17,640 reviews on the same 176,400 eligible pairs. We verified 529,200 payments across 36 schedules.
+**Do warnings survive a traffic spike?** This policy estimates when a pair is most likely to have one timely payment. It can save up to ten reviews for that window. In 108 private Stellar Core runs, each of 14 policies spent exactly 17,640 reviews on the same 176,400 eligible pairs. We verified 529,200 payments across 36 schedules.
 
 **Primary result.** Before either receipt, the fitted policy caught 23.57% of the target pairs on average across both burst profiles. The earlier learned allocator caught 19.72%. The gain was +3.85 [+2.58, +5.12] pp (p < 0.0001). Both burst profiles improved and the primary test passed.
 

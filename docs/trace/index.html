@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace scheduling · Ledger Payment Bench</title>
+<meta name="description" content="Compare learned and fixed rules for capturing payment traces under a limited service budget on a private Stellar Core network.">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="stylesheet" href="../live/live.css">
+<link rel="stylesheet" href="trace.css">
+<script defer src="data.js"></script>
+<script defer src="trace.js"></script>
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<header><div class="wrap row">
+  <a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt="">Ledger Payment Bench</a>
+  <nav aria-label="Related pages"><a href="../burst/">Earlier experiment</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/trace-test">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+  <div class="eyebrow"><i></i>ANET Lab <span>/</span> Stellar Core 30 <span>/</span> Trace scheduling</div>
+  <h1>Which payments are worth tracing?</h1>
+  <p>With an average budget of five queue snapshots per second, can a gateway spot pairs where just one payment meets its five-second deadline? A snapshot must precede both receipts to count.</p>
+</div>
+<p id="error">Interactive results require JavaScript and the recorded data. <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/trace-test">Open the experiment ↗</a></p>
+<div id="results" hidden>
+<section class="panel" aria-labelledby="summary">
+  <div class="filters">
+    <div><div id="budget" class="label">Trace slots per second</div>
+    <div class="seg" role="group" aria-labelledby="budget">
+      <button type="button" data-budget="steady" aria-pressed="true">Steady · 5</button>
+      <button type="button" data-budget="shift" aria-pressed="false">Variable · 2 or 8</button>
+    </div></div>
+    <div><label for="arm">Ledger target</label>
+      <select id="arm"><option value="both">Both targets</option><option value="A">A · 5.0 seconds</option><option value="C">C · 4.5 seconds</option></select>
+    </div>
+    <div><label for="method">Learned policy</label><select id="method"><option value="learned">Adaptive score</option><option value="pack">Planned picks</option></select></div>
+    <div><label for="other">Compare with</label><select id="other"></select></div>
+  </div>
+  <div class="layout">
+    <div class="plot">
+      <div class="row"><h2 id="summary">Cases caught before the first receipt</h2><span id="scope" class="tag"></span></div>
+      <p class="note" id="population"></p>
+      <div id="bars"></div>
+      <div class="row rule"><h3>Difference in recall by traffic pattern</h3><span class="units">percentage points (pp)</span></div>
+      <div id="profiles" role="group" aria-label="View a traffic pattern"></div>
+    </div>
+    <aside aria-live="polite" aria-atomic="true">
+      <div class="label" id="method-label">Adaptive score minus</div><h3 id="reference"></h3>
+      <p class="big"><strong id="gain"></strong> <span id="unit">pp</span></p>
+      <p id="range"></p><div id="axis" aria-hidden="true"></div>
+      <p id="wins" class="small"></p><p id="interpret" class="small"></p>
+      <button id="reset" class="textlink" type="button">Restore primary comparison</button>
+    </aside>
+  </div>
+  <div class="strip"><strong>Recall</strong> is the fraction of target cases caught. We average the selected profiles within each job, then give each job equal weight. Counts pool the runs. <span id="missing"></span><a href="#methods">Methods ↓</a></div>
+</section>
+<section class="panel padded" id="ceiling" aria-labelledby="upper">
+  <div class="row"><h2 id="upper">How many cases could any rule catch?</h2><span class="tag">Offline upper bound</span></div>
+  <p class="text" id="potential"></p>
+  <div id="capacity" aria-hidden="true"></div>
+  <div id="breakdown"></div>
+  <p class="note">A pair needs a slot within one second of dispatch and a snapshot before either receipt. Even if several pairs qualify, only one can use each slot. This calculation uses future outcomes. <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/trace-test/opportunity.md">How the bound works ↗</a></p>
+</section>
+<section class="panel padded" aria-labelledby="job-title">
+  <div class="row"><h2 id="job-title">Did the same rule win in every job?</h2>
+    <div class="seg" role="group" aria-label="Order jobs by"><button type="button" data-sort="seed" aria-pressed="true">Job ID</button><button type="button" data-sort="effect" aria-pressed="false">Difference</button></div>
+  </div>
+  <p class="text" id="job-summary"></p>
+  <div class="legend"><span><i></i><span id="legend-method"></span></span><span><i class="orange"></i><span id="legend-other"></span></span><span><i class="even"></i>Tied</span></div>
+  <div id="jobs" role="group" aria-label="Job differences. Use arrow keys to change jobs."></div>
+  <div class="detail">
+    <div class="row"><h3 id="job"></h3><a id="source" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/trace-test">Records ↗</a></div>
+    <p class="note" id="job-note"></p>
+    <div id="streams" aria-live="polite"></div>
+    <p class="note" id="slot-note"></p>
+  </div>
+</section>
+<section class="panel padded" id="tests" aria-labelledby="test-title">
+  <div class="row"><h2 id="test-title">Does adjusting to the budget help?</h2><a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/trace-test/design.md">Test plan ↗</a></div>
+  <p class="text">These six tests always use both traffic patterns and both ledger targets. Each row compares Adaptive score with the named alternative. Select a comparison to explore the corresponding jobs.</p>
+  <div id="contrasts"></div>
+  <p class="note">Differences and 95% intervals are in percentage points. The primary test uses a two-sided paired t test. The other five p values include a Holm correction. Intervals are unadjusted. An inconclusive result does not establish a gain.</p>
+  <p class="text" id="adaptation"></p>
+</section>
+<section class="panel padded" id="methods" aria-labelledby="how">
+  <h2 id="how">How the experiment works</h2>
+  <details><summary>What does a trace capture?</summary>
+    <p>At each service opportunity the gateway samples its two outgoing queues. Each rule independently picks one available pair from the past second. A rule can pick a given pair only once. The rules share a single measurement of queued bytes and blocks. It describes both paths at that moment. It cannot attribute a byte to a particular payment. The rules never reroute payments.</p>
+    <p>For each payment, the observer must receive the ledger containing its successful transaction within five seconds of dispatch. Target cases are pairs where only one payment meets that deadline. A slot used too late earns no credit.</p>
+  </details>
+  <details><summary>What changes when the budget varies?</summary>
+    <p id="budget-note"></p>
+  </details>
+  <details><summary>Which rules are being compared?</summary>
+    <p id="policy-note"></p>
+    <p>Both the learned rule and the optimized fixed rule use earlier experimental records for fitting. The test workloads were held out. <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/trace-test/fit.md">Review the model and controls ↗</a></p>
+  </details>
+  <details><summary>How should I read the differences?</summary>
+    <p>In each job, the difference is the selected learned policy’s recall minus the comparison rule’s recall. Each interval is an individual two-sided 95% paired Student’s t interval over jobs. A positive estimate favors the selected policy. An interval spanning zero leaves the direction uncertain.</p>
+    <p id="design-note"></p>
+    <p>Each job uses one ledger target. A allows 1,000 operations every five seconds. C allows 900 every 4.5 seconds. Both imply a nominal 200 operations per second. Comparing these groups cannot isolate the effect of changing the target.</p>
+    <p>Four validators ran in two guest VMs. Their parent VM handled submissions and observations on the same host. The results describe controlled traffic and early trace selection. They do not establish how an intervention would affect payment times.</p>
+  </details>
+</section>
+</div>
+</main>
+<footer class="wrap row"><a href="../">← All experiments</a><a href="../burst/">Earlier experiment</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/trace-test">Methods and data ↗</a><span>ANET Lab · Ledger Payment Bench</span></footer>
+</body>
+</html>

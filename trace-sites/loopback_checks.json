@@ -1,0 +1,171 @@
+{
+  "scope": "Two local integration checks, each on a single host running seven processes. SSH, identity checks and traffic counters were mocked. No physical-site evidence or comparison of policy performance.",
+  "runs": [
+    {
+      "scope": "Single host with local pipes and mock identity",
+      "seed": 9490,
+      "arm": "A",
+      "mode": "spike",
+      "observer": {
+        "ledgers": 20,
+        "setup_txs": 55,
+        "sent": 5400,
+        "included": 5400,
+        "successful": 5400,
+        "missing": 0,
+        "failed": 0,
+        "duplicates": 0,
+        "unique_sources": 5400,
+        "fee_stroops": 100,
+        "payment_stroops": 10000,
+        "burst_attempted": 2700,
+        "burst_successful": 2700,
+        "burst_within_5": 2334,
+        "shuffle_attempted": 2700,
+        "shuffle_successful": 2700,
+        "shuffle_within_5": 2294
+      },
+      "before": {
+        "seq": 10,
+        "hash": "ab0d161d622338019fd9a3ae4cf5233eb074d3ca275a21ee96541b4f016ee4f0",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 4
+      },
+      "after": {
+        "seq": 21,
+        "hash": "6612172a5724cf91d82cfc5c76b77240f879db9aeaeda7adf200391c25167ed5",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 4
+      },
+      "snapshots": 100,
+      "replayed_choices": 900
+    },
+    {
+      "scope": "Single host with local pipes and mock identity",
+      "seed": 9491,
+      "arm": "C",
+      "mode": "wavevar",
+      "observer": {
+        "ledgers": 24,
+        "setup_txs": 52,
+        "sent": 5100,
+        "included": 5100,
+        "successful": 5100,
+        "missing": 0,
+        "failed": 0,
+        "duplicates": 0,
+        "unique_sources": 5100,
+        "fee_stroops": 100,
+        "payment_stroops": 10000,
+        "burst_attempted": 2550,
+        "burst_successful": 2550,
+        "burst_within_5": 2261,
+        "shuffle_attempted": 2550,
+        "shuffle_successful": 2550,
+        "shuffle_within_5": 2317
+      },
+      "before": {
+        "seq": 13,
+        "hash": "492301e5fb1387609c3daf2ae97ff91e95a96b5d3eb198e5eadb674ac0b1979a",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 4
+      },
+      "after": {
+        "seq": 25,
+        "hash": "ba7b683bbf9e92ae8f954571e1b5c7874f98a4a9dd5768433b2123fb03d6af25",
+        "nodes": 7,
+        "peers": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "quorum": 4
+      },
+      "snapshots": 100,
+      "replayed_choices": 900
+    }
+  ]
+}
