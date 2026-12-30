@@ -30,7 +30,8 @@
   <div class="intro">
     <div class="kicker"><i></i> ANET Lab <span>/</span> Stellar Core 30.0.0 <span>/</span> Seven-node pilot</div>
     <h1>Do faster ledgers mean faster payments?</h1>
-    <p>Compare 4.5 s and 5.0 s targets across <span id="payment-count">243,000</span> recorded payments on private networks.</p>
+    <p>Compare 4.5 s and 5.0 s targets across <span id="payment-count">243,000</span> earlier payments on private networks.</p>
+    <p class="live-link"><a href="live/"><strong>Live alerts across two validator machines ↗</strong></a> · 201,600 additional payments · 10% review budget</p>
   </div>
   <noscript>Enable JavaScript to explore the measurements, or read the <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">pilot tables</a>.</noscript>
   <nav class="views" aria-label="Measurement">
@@ -252,7 +253,7 @@
       </div>
       <div id="transfer-alerts" hidden>
         <div class="alert-guide">
-          <p><strong>Why test recall?</strong> We chose this question after seeing the first four hosted results. Eight fresh jobs test how many pairs with exactly one late payment we can find by inspecting 10% of pairs. Earlier Brier tests keep their original criteria.</p>
+          <p><strong>Why test recall?</strong> We chose this question after seeing the first four hosted results. Eight fresh jobs test how many pairs with exactly one late payment we can find by inspecting 10% of pairs. Earlier Brier tests keep their original criteria. <a href="live/">Compare with real-time decisions ↗</a></p>
           <p>All scores shown here use the original models fitted to 24 runs. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/alert-test">follow-up analysis ↗</a> also tests a 40-run refit.</p>
           <p><strong>All eight jobs combined.</strong> The full model found about 116 extra true cases in 4,480 review slots, allowing for ties. Pooled precision was 40.23% versus 37.65% for the table.</p>
           <p><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/alert-test#what-changed-when-we-matched-inputs">Exploratory input check ↗</a> Trees using only the same bins as the table reached 55.85% recall. The full model needs richer timing information to show the observed advantage.</p>

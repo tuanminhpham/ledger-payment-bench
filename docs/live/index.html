@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live payment alerts · Ledger Payment Bench</title>
+<meta name="description" content="Explore recorded decisions from a seven-node Stellar Core experiment. Compare boosted trees, timing rules and fixed review quotas on the same pairs.">
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="live.css">
+<script defer src="data.js"></script>
+<script defer src="live.js"></script>
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<header><div class="wrap row">
+  <a class="brand" href="../"><img src="../mark.svg" alt="" width="32" height="32">Ledger Payment Bench</a>
+  <nav aria-label="Related pages"><a href="../#alerts">Earlier ranking</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/live-test">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div class="eyebrow"><i></i> ANET Lab <span>/</span> Stellar Core 30 <span>/</span> Live alerts</div>
+    <h1>Which payment pairs should trigger an alert?</h1>
+    <p>Each rule reviews exactly 10% of eligible pairs. The aim is to catch cases where only one payment meets its five-second deadline. These decisions were recorded during the experiment.</p>
+  </div>
+  <noscript>Enable JavaScript to explore the records, or read the <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/live-test/tables">source tables</a>.</noscript>
+  <p id="error" hidden>Results could not be loaded. See the <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/live-test/tables">source tables</a>.</p>
+  <div id="results" hidden>
+    <section class="panel explorer" aria-labelledby="chart-heading">
+      <div class="filters">
+        <div><label for="group">Compare runs</label>
+          <select id="group">
+            <option value="all">All runs</option>
+            <option value="steady">Steady · 100 payments/s</option>
+            <option value="surge">Surge · 120 and 240/s</option>
+            <option value="A">A · 5.0 s / 1,000 operations</option>
+            <option value="C">C · 4.5 s / 900 operations</option>
+          </select>
+        </div>
+        <div><div id="buffer-label" class="label">Credit limit</div>
+          <div class="seg" role="group" aria-labelledby="buffer-label">
+            <button type="button" data-limit="10" aria-pressed="true">10 credits</button>
+            <button type="button" data-limit="100" aria-pressed="false">100 credits</button>
+          </div>
+        </div>
+        <button type="button" id="download" class="textlink"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>Export CSV</button>
+      </div>
+      <div class="layout">
+        <div class="plot">
+          <div class="row"><h2 id="chart-heading">How many cases did each rule catch?</h2><span id="tag" class="tag"></span></div>
+          <p class="note" id="population"></p>
+          <div id="bars"></div>
+          <p id="averages" class="note"></p>
+        </div>
+        <aside aria-live="polite" aria-atomic="true">
+          <div class="label">Trees minus phase × load</div>
+          <p class="big"><strong id="gain"></strong> pp</p>
+          <p id="range"></p>
+          <div id="axis" aria-hidden="true"></div>
+          <p id="wins" class="small"></p>
+          <p id="interpret" class="small"></p>
+        </aside>
+      </div>
+      <div class="strip"><strong id="rule-title"></strong> <span id="rule-body"></span></div>
+    </section>
+    <section class="panel padded" id="ceiling" hidden>
+      <div class="row"><h2>How much recall did the credit rule allow?</h2><span class="label">Offline diagnostic</span></div>
+      <p class="text">An ideal scheduler can see which pairs will have one late payment. A dynamic program finds the highest recall any rule could reach under the same credit limit. The final bar ranks the recorded tree scores after the run, without enforcing the order in which credits arrived.</p>
+      <div id="bounds"></div>
+      <p id="headroom" class="text"></p>
+      <details><summary>Separate the buffer and cutoff changes</summary>
+        <p class="note">All four rows replay the same score streams. The two rows marked “Live” reproduce recorded decisions. The other rows switch just one setting. The cutoff column records the credit limit used for calibration.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Offline buffer comparison">
+          <table><thead><tr><th>Decision rule</th><th>Credit limit</th><th>Cutoff</th><th>Trees</th><th>Phase × load</th></tr></thead><tbody id="factorial"></tbody></table>
+        </div>
+        <p class="note" id="decompose"></p>
+        <p class="note"><a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/live-test/limits.md">How the upper bound was calculated ↗</a></p>
+      </details>
+    </section>
+    <section class="panel padded">
+      <h2>Where did the review slots go?</h2>
+      <p class="text">Each rule earns one credit per ten eligible pairs. It can save credits for later. A full buffer or the approaching end of the run can force a review even when the score falls below the cutoff.</p>
+      <div id="allocation"></div>
+      <div class="legend"><span><i></i>At or above cutoff</span><span><i class="hatch"></i>Forced below cutoff</span></div>
+      <p id="buffer-explain" class="note"></p>
+      <details><summary>Compare all seven rules</summary>
+        <p class="note">Recall averages runs within each schedule. Precision and counts in this table pool alerts across the selected runs. The two 100-credit rules have separately calibrated cutoffs.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Comparison of seven rules"><table>
+          <thead><tr><th>Rule</th><th>Recall</th><th>Precision</th><th>True alerts</th><th>Forced</th><th>Buffer full</th><th>Run ending</th><th>True forced</th></tr></thead>
+          <tbody id="methods"></tbody>
+        </table></div>
+      </details>
+    </section>
+    <section class="panel padded">
+      <div class="row"><h2>How consistent was the difference?</h2><span class="label">Recall · percentage points</span></div>
+      <p class="text">Each marker shows the difference for one schedule. Select a schedule to inspect its runs.</p>
+      <div id="points" role="group" aria-label="Select a schedule"></div>
+      <div class="legend"><span><i></i>Trees higher</span><span><i class="orange"></i>Table higher</span></div>
+      <div class="row schedule">
+        <h3 id="run-label"></h3>
+        <a id="source" class="textlink" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/live-test/tables">Run records ↗</a>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Individual runs">
+        <table>
+          <thead><tr><th>Run</th><th>Eligible pairs</th><th>Cases</th><th>Slots</th><th>Trees</th><th>Table</th><th>On time</th><th>Split</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </div>
+      <p class="note">Trees and table show recall. On-time payment and split-pair rates include warm-up. A split means the payments entered different ledgers. It can happen even if both payments meet the deadline.</p>
+      <details><summary>Paired estimates and uncertainty</summary>
+        <p class="note">These estimates use the selected runs. Differences compare the first rule with the second. A 95% t interval uses paired schedule averages. The two-sided sign test excludes ties. Results are conditional on the fitted models.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Paired comparison intervals">
+          <table><thead><tr><th>Comparison</th><th>Mean (pp)</th><th>95% interval (pp)</th><th>Wins / ties / losses</th><th>Sign test p</th></tr></thead>
+          <tbody id="contrasts"></tbody></table>
+        </div>
+      </details>
+    </section>
+    <section class="panel padded">
+      <div class="row"><h2>Did the decision arrive in time?</h2><span class="label">All runs</span></div>
+      <p class="text" id="timing"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Latency measurements">
+        <table><thead><tr><th>Elapsed time</th><th>Median</th><th>95th percentile</th><th>99th percentile</th></tr></thead>
+          <tbody id="latency"></tbody></table>
+      </div>
+      <p class="note">Compute time covers all rules together. Dispatch time includes the local submission call. Lead time runs from the decision to the first observed receipt in the pair. A negative value means a late decision.</p>
+    </section>
+    <section class="panel padded">
+      <div class="row"><h2>What changed when ledgers closed faster?</h2><span class="label">All runs</span></div>
+      <p class="text" id="payment-note"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Payment contrasts"><table>
+        <thead><tr><th>Outcome</th><th>Steady · change (pp)</th><th>Surge · change (pp)</th></tr></thead>
+        <tbody id="payments"></tbody>
+      </table></div>
+      <p class="note">Brackets give 95% paired t intervals over schedules. Payment outcomes include warm-up. Both configurations allow a nominal 200 operations per second. The shorter target also changes the batch size.</p>
+    </section>
+  </div>
+  <section class="panel padded setup">
+    <div>
+      <h2>Where the measurements came from</h2>
+      <p class="text">Each schedule used a fresh hosted runner. Its isolated bridge connected two guest VMs, each running two validators. Agreement required three of four validators, so it had to cross the bridge. The runner hosted both submitters, the observer and all alert rules.</p>
+      <p class="text">The systems ran separate kernels on the same host. This tests communication across virtual machines. Hardware and geographic diversity remain open questions. Alerts had no effect on payment routing or execution.</p>
+    </div>
+    <div class="diagram" role="img" aria-label="The host runs the submitters and observer. Its isolated bridge connects both guests, with two validators in each guest.">
+      <div class="host">Runner · two submitters and one observer</div>
+      <div class="bridge">Isolated bridge</div>
+      <div class="guests"><div>Guest 1<span>Validators 0 and 2</span></div><div>Guest 2<span>Validators 1 and 3</span></div></div>
+    </div>
+  </section>
+  <section class="panel padded">
+    <h2>Reading the experiment</h2>
+    <details><summary>Why did the ranking change in live use?</summary><p>Over all 48 runs, the same tree scores reached 66.04% mean recall when sorted after each run, versus 62.67% for the phase and load table. The live ten-credit rule reached 25.20% versus 26.62%. The tree advantage shrank in all 12 jobs, by 4.79 percentage points on average. We chose this <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/live-test/tables/paired.json">paired comparison</a> after viewing the results. The primary test did not establish an advantage for trees.</p></details>
+    <details><summary>What does the model know?</summary><p>At the second dispatch, each method sees only prior sends, the two dispatch times and decoded observer frames received more than 100 ms earlier. The first ten planned seconds of each 30-second stream initialize history. Models use 112,800 earlier pairs for training and a separate 44,800 for setting cutoffs.</p><p>Boosted trees and logistic regression use 15 timing and load features. The phase table groups time since the last visible payment frame. The phase × load table also groups outstanding payments by their share of ledger capacity.</p></details>
+    <details><summary>How do the two buffers differ?</summary><p>Ten credits is the primary limit. A secondary check raises that limit to 100 while keeping total reviews fixed. Both cutoffs were fitted separately using the same earlier runs. The comparison captures a change of buffer and cutoff together.</p><p id="criterion"></p></details>
+    <details><summary>Why can live recall differ from the earlier ranking?</summary><p>The <a href="../#alerts">earlier ranking</a> used all scores from a completed run to find the highest-scoring tenth. Here, each decision uses the currently available credits and a cutoff fixed before measurement. Spending all credits by the last pair requires a known stream length. Continuous operation would need a defined accounting window. The two experiments also differ in training, traffic and placement. A change in recall cannot be attributed to the online cutoff alone.</p></details>
+    <details><summary>Can I reproduce these figures?</summary><p>Start with the <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/live-test/design.md">experiment plan</a>, the <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/live-test/model.md">model description</a> and the <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/live-test/tables">measurement tables</a>. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/live-test/replay.py">replay script</a> checks the decisions against each dispatch and frame. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/live-test/analyze.py">analysis script</a> recomputes the summary.</p></details>
+  </section>
+</main>
+<footer class="wrap row"><a href="../">← All experiments</a><a href="../#alerts">Earlier ranking</a><span>ANET Lab · Ledger Payment Bench</span></footer>
+</body>
+</html>

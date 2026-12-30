@@ -1,12 +1,22 @@
 # Do faster ledgers mean faster payments?
 
+[**Explore live alerts**](https://tuanminhpham.github.io/ledger-payment-bench/live/) · [Data and verification](live-test/) · [Fixed design](https://github.com/tuanminhpham/ledger-payment-bench/blob/0da776b807e72ce877b5527631c6cc9184035469/live-test/design.md) · [All 48 trials](live-test/tables/outcomes.csv)
+
+**Which pairs can a gateway identify before either payment is observed?** In 12 jobs, a quorum had to span two guest machines. We recorded 201,600 payments and 67,200 real-time decisions for each policy. With 6,720 review slots and room to save ten unused credits, boosted trees caught **25.20%** of uneven pairs versus **26.62%** for the phase and load table. The primary comparison did not pass its prespecified rule.
+
+**The comparison changed direction.** Ranking the exact same scores at the end of each run put trees ahead by 3.37 percentage points. Their relative advantage declined in every job under live constraints. The [paired comparison](live-test/tables/paired.json) was chosen after inspecting outcomes.
+
+**What did the spending limit allow?** On the same scores, ranking pairs after each run would have caught 66.04%. Even a scheduler that knew every outcome could only reach 62.17% mean recall with ten credits of carry. The [offline calculation](live-test/limits.md) keeps the same earning rate and review volume. This is a shared-host experiment using separate operating systems, synthetic traffic and private networks.
+
+## Earlier workload and ranking experiments
+
 [Explore workload transfer](https://tuanminhpham.github.io/ledger-payment-bench/#transfer) · [Check alert ranking](https://tuanminhpham.github.io/ledger-payment-bench/#alerts) · [Protocol and data](transfer-test/) · [Reproduction](#reproduce-the-results)
 
 **More payments on time does not guarantee that two payments arrive together.** At a matched nominal rate, shorter ledger targets improved individual five-second success in 40 of 40 paired workload comparisons. In 25 of 40, fewer pairs were both late while more had exactly one payment late. These comparisons come from 20 schedules with two workloads each. They share a single implementation and use loopback networks.
 
 **Probability accuracy and alert ranking gave different answers.** Boosted trees did not consistently outperform simpler tables in the [first transfer test](transfer-test/FINDINGS.md). We then tested a frozen top-decile ranking on eight new hosted schedules. Mean recall was **64.57%** versus **61.22%** for the strongest reference. It passed the [separate ranking criterion](alert-test/). The ranking is retrospective. An [input comparison](alert-test/#what-changed-when-we-matched-inputs) found that restricted trees lost their edge over the table. The full model identified about 116 additional true cases at the same 4,480 review slots, in expectation over ties.
 
-All 80 new runs used four validators, two submitters and one observer. We verified 336,000 new payments against Stellar Core observer records. The [public ledger sample](transfer-test/tables/context.csv) provides separate timing context. It contains no client submission times.
+All 80 earlier workload and ranking runs used four validators, two submitters and one observer. We verified 336,000 payments against Stellar Core observer records. The [public ledger sample](transfer-test/tables/context.csv) provides separate timing context. It contains no client submission times.
 
 ## Earlier measurements
 
@@ -51,7 +61,7 @@ Across four schedule means, the exploratory 95% t interval was **−1.81 to +2.0
 
 ## What the measurements cover
 
-The repository contains 738,600 distinct attempts across 144 runs. The [transfer test](transfer-test/) adds 201,600 in 48 runs and the [alert check](alert-test/) another 134,400 in 32 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
+The repository contains 940,200 distinct attempts across 192 runs. The [distributed check](live-test/) contributes 201,600 in 48 runs. The [transfer test](transfer-test/) adds 201,600 in 48 runs and the [alert check](alert-test/) another 134,400 in 32 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
 
 Payments sharing a ledger are dependent. Four networks ran concurrently on one host in each follow-up schedule. Dispatch lag varied. The periodic baseline was recorded separately, and keeping a cap of 1,000 operations per ledger changes nominal capacity per second when the target changes. These measurements cannot isolate a single cause or predict public-network performance.
 
@@ -68,6 +78,11 @@ python3 ingress-test/forecast.py
 python3 transfer-test/reproduce.py
 python3 transfer-test/context.py
 python3 alert-test/verify.py
+python3 live-test/verify.py
+python3 live-test/analyze.py
+python3 live-test/replay.py
+python3 live-test/limits.py
+python3 live-test/compare.py
 ```
 
 The checks verify file integrity, reconcile successful transactions with the recorded execution audits and recompute the reported statistics. To run new private networks, follow the [original instructions](pilot/README.md#run-a-fresh-experiment) or [follow-up instructions](crossover/README.md#optional-fresh-experiment). Keep generated node credentials and raw logs local.
@@ -80,6 +95,8 @@ python3 transfer-test/predict.py
 python3 transfer-test/aggregate.py
 python3 alert-test/evaluate.py
 python3 alert-test/ablation.py
+python3 live-test/train_live.py
+python3 live-test/test_online.py
 ```
 
 ## Run the demo locally
@@ -92,7 +109,8 @@ python3 tools/verify_demo.py
 python3 tools/build_capacity.py
 python3 tools/build_ingress.py
 python3 tools/build_transfer.py
+python3 tools/build_live.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. In **Entry validators**, compare distinct or identical delay assignments and inspect the forecast errors. In **Model transfer**, choose a test series and workload, compare the five models or inspect how a fixed review queue performs. Each view exports its own CSV.
+Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. In **Entry validators**, compare distinct or identical delay assignments and inspect the forecast errors. In **Model transfer**, choose a test series and workload, compare the five models or inspect how a fixed review queue performs. In [Live alerts](https://tuanminhpham.github.io/ledger-payment-bench/live/), choose an operating limit and compare decisions with the maximum allowed by the same budget. Each view exports its own CSV.
