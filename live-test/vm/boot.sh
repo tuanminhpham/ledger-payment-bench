@@ -18,6 +18,7 @@ then
 fi
 boot() {
   local n=$1
+  echo "Starting guest $n on $accel"
   local -a machine=(-machine pc -accel tcg,thread=multi -cpu max -smp 2)
   if [[ "$accel" == kvm ]]; then machine=(-machine pc,accel=kvm -cpu host -smp 1); fi
   qemu-system-x86_64 \
@@ -33,11 +34,18 @@ boot() {
     -append "console=ttyS0 rdinit=/init panic=1 net.ifnames=0 quiet SLOT=$n" \
     -pidfile "$VMROOT/$n/qemu.pid" -daemonize
 }
-if [[ "$accel" == kvm ]] && ! boot 1; then
-  echo "KVM launch failed. Trying QEMU software emulation."
-  accel=tcg
+if [[ "$accel" == kvm ]]; then
+  if ! boot 1; then
+    accel=tcg
+  elif ! boot 2; then
+    kill "$(cat 1/qemu.pid)" || true
+    sleep 1
+    accel=tcg
+  fi
 fi
-if [[ "$accel" == tcg ]]; then boot 1; fi
-boot 2
+if [[ "$accel" == tcg ]]; then
+  boot 1
+  boot 2
+fi
 echo "$accel" | tee ACCEL
 python3 check.py
