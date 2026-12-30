@@ -1,0 +1,20 @@
+{
+  "train": {
+    "start": 1996.2192119494302,
+    "count": 5100,
+    "pending": 5100,
+    "successful": 5100
+  },
+  "level": {
+    "start": 2093.72607711043,
+    "count": 4200,
+    "pending": 4200,
+    "successful": 4200
+  },
+  "flash": {
+    "start": 2204.2203848654303,
+    "count": 5400,
+    "pending": 5400,
+    "successful": 5400
+  }
+}

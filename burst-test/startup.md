@@ -4,3 +4,10 @@ In the [original jobs](https://github.com/tuanminhpham/ledger-payment-bench/acti
 
 * Standby requested for 9109 during setup.
 * Standby requested for 9112 during setup.
+
+## Final inclusion
+
+The original jobs for 9109 and 9112 timed out. Complete, same-seed replacements supplied their records. The final analysis includes one complete bundle per schedule and no measurements from an incomplete run.
+
+* Schedule 9109. [Standby workflow](https://github.com/tuanminhpham/ledger-payment-bench/actions/runs/52688456411) used.
+* Schedule 9112. [Standby workflow](https://github.com/tuanminhpham/ledger-payment-bench/actions/runs/52689281911) used.

@@ -1,5 +1,15 @@
 # Do faster ledgers mean faster payments?
 
+[**Explore the burst trial**](https://tuanminhpham.github.io/ledger-payment-bench/burst/) · [Locked design](https://github.com/tuanminhpham/ledger-payment-bench/blob/21ff0ab17c36e46e5b4d092ae3971fb8bdf33d1b/burst-test/design.md) · [Paired measurements](burst-test/tables/) · [Test the model](burst-test/burst.md)
+
+**Do warnings survive a traffic spike?** The new policy estimates when a pair is most likely to have one timely payment. It can save up to ten reviews for that window. In 108 private Stellar Core runs, each of 14 policies spent exactly 17,640 reviews on the same 176,400 eligible pairs. We verified 529,200 payments across 36 schedules.
+
+**Primary result.** Before either receipt, the fitted policy caught 23.57% of the target pairs on average across both burst profiles. The earlier learned allocator caught 19.72%. The gain was +3.85 [+2.58, +5.12] pp (p < 0.0001). Both burst profiles improved and the primary test passed.
+
+**What accounts for the difference?** Six of eight comparisons passed Holm correction. Projecting multiple receipts helped by +1.44 pp over the latest receipt alone. Neither fitting the peak nor adapting the opening showed a gain over its matched fixed rule. At five trace starts/s, a queue replay yielded 1.27% mean recall at service start versus 1.23% for the earlier rule. [Read the control comparisons and trace-start replay](burst-test/). Each job used two guests on one parent VM. The traffic was synthetic, the alerts ran in shadow mode and the experiment did not test geographic transfer.
+
+## Earlier allocation trial
+
 [**Explore the allocation trial**](https://tuanminhpham.github.io/ledger-payment-bench/pacing/) · [Locked design](https://github.com/tuanminhpham/ledger-payment-bench/blob/2b845748721c85ad6de6be31548add54069e62e5/pacing-test/design.md) · [Raw records](pacing-test/tables/) · [Three-site protocol](sites/)
 
 **When should a gateway save its next alert?** We tested a learned spending rule on 67,200 pairs during 48 fresh Stellar Core runs. Every rule spent exactly 6,720 alerts. The learned rule caught 29.43% of pairs with one payment on time before either payment was observed. The previous cutoff caught 25.51%, a recalibrated cutoff 27.16% and a credit-dependent cutoff 25.33%. These are unweighted means across runs.
@@ -69,7 +79,7 @@ Across four schedule means, the exploratory 95% t interval was **−1.81 to +2.0
 
 ## What the measurements cover
 
-The repository contains 1,141,800 distinct payments across 240 experimental runs. The [allocation trial](pacing-test/) contributes 201,600 in 48 runs. Two one-host [integration checks](sites/loopback_checks.json) are excluded. The [distributed check](live-test/) contributes 201,600 in 48 runs. The [transfer test](transfer-test/) adds 201,600 in 48 runs and the [alert check](alert-test/) another 134,400 in 32 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
+The repository contains 1,671,000 payments across 348 experimental runs. The [burst trial](burst-test/) adds 529,200 across 108 runs. The [allocation trial](pacing-test/) contributes 201,600 in 48 runs. Two one-host [integration checks](sites/loopback_checks.json) are excluded. The [distributed check](live-test/) contributes 201,600 in 48 runs. The [transfer test](transfer-test/) adds 201,600 in 48 runs and the [alert check](alert-test/) another 134,400 in 32 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
 
 Payments sharing a ledger are dependent. Four networks ran concurrently on one host in each follow-up schedule. Dispatch lag varied. The periodic baseline was recorded separately, and keeping a cap of 1,000 operations per ledger changes nominal capacity per second when the target changes. These measurements cannot isolate a single cause or predict public-network performance.
 
@@ -91,6 +101,8 @@ python3 live-test/analyze.py
 python3 live-test/replay.py
 python3 live-test/limits.py
 python3 live-test/compare.py
+python3 pacing-test/verify.py
+python3 burst-test/pairs.py
 ```
 
 The checks verify file integrity, reconcile successful transactions with the recorded execution audits and recompute the reported statistics. To run new private networks, follow the [original instructions](pilot/README.md#run-a-fresh-experiment) or [follow-up instructions](crossover/README.md#optional-fresh-experiment). Keep generated node credentials and raw logs local.
@@ -105,6 +117,9 @@ python3 alert-test/evaluate.py
 python3 alert-test/ablation.py
 python3 live-test/train_live.py
 python3 live-test/test_online.py
+python3 burst-test/fit_burst.py
+python3 burst-test/audit.py
+python3 burst-test/sensitivity.py
 ```
 
 ## Run the demo locally
@@ -118,7 +133,9 @@ python3 tools/build_capacity.py
 python3 tools/build_ingress.py
 python3 tools/build_transfer.py
 python3 tools/build_live.py
+python3 tools/build_pacing.py
+python3 tools/build_burst.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. In **Entry validators**, compare distinct or identical delay assignments and inspect the forecast errors. In **Model transfer**, choose a test series and workload, compare the five models or inspect how a fixed review queue performs. In [Live alerts](https://tuanminhpham.github.io/ledger-payment-bench/live/), choose an operating limit and compare decisions with the maximum allowed by the same budget. Each view exports its own CSV.
+Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. In **Entry validators**, compare distinct or identical delay assignments and inspect the forecast errors. In **Model transfer**, choose a test series and workload, compare the five models or inspect how a fixed review queue performs. In [Live alerts](https://tuanminhpham.github.io/ledger-payment-bench/live/), choose an operating limit and compare decisions with the maximum allowed by the same budget. In [Burst alerts](https://tuanminhpham.github.io/ledger-payment-bench/burst/), change the comparator, workload and lead requirement. Inspect each job and the eight adjusted comparisons.

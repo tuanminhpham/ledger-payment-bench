@@ -1,8 +1,9 @@
 """Check all streaming actions independently. Use python3 -B audit.py.
 
-Reads only the tabular archives and frozen parameters. No imports from the
-benchmark package. Rebuilds score vectors, quota, timings and paired tests.
+Reads numeric pairs or original archives. In public mode only the schedule
+generator is shared. No analysis or policy code is imported. Rebuilds score vectors, quota, timings and paired tests.
 """
+import sys
 import csv
 import io
 import json
@@ -45,6 +46,41 @@ def eq(a, b, label=None):
         assert np.allclose(a, b, atol=1e-8, rtol=1e-11), (label,a,b)
     else:
         assert a == b, (label,a,b)
+
+
+def read_projection(folder):
+    from burst_schedule import schedule, plan
+    seed=int(folder.name)
+    meta=json.loads((folder/"streams.json").read_text())
+    runs=list(map(json.loads,(folder/"network.jsonl").read_bytes().splitlines()))
+    assert [(r["mode"],r["arm"]) for r in runs]==plan(seed)
+    with (folder/"pairs.csv").open() as fp:
+        rows=list(csv.reader(fp))[1:]
+    assert len(rows)==7350
+    records=[]
+    offset=0
+    for r in runs:
+        profile,arm=r["mode"],r["arm"]
+        cap=1000 if arm=="A" else 900
+        n=rates[profile]*30
+        config=meta[profile]
+        assert config["pending"]==config["successful"]==config["count"]==n
+        block=rows[offset:offset+n//2]
+        assert all(len(z)==4 for z in block)
+        offset+=n//2
+        stamps=np.asarray(block,dtype=float).reshape(n,2)
+        ledgers,inverse,counts=np.unique(stamps[:,1],return_inverse=True,return_counts=True)
+        np.testing.assert_array_equal(ledgers,ledgers.astype(int))
+        np.testing.assert_array_equal(counts,[t[2] for t in r["frames"]])
+        observed=np.array([t[0] for t in r["frames"]])[inverse]
+        planned=schedule(seed,profile)[3]
+        for j,(sent,ledger) in enumerate(stamps):
+            receipt=float(observed[j])
+            records.append(dict(seed=seed,mode=profile,arm=arm,ms=cap*5,cap=cap,
+                                index=j,planned=config["start"]+planned[j],sent=float(sent),
+                                ledger=int(ledger),observed=receipt,hit=int(receipt-sent<=5.),
+                                status="PENDING",result="0"))
+    return records
 
 
 def read_csv(folder):
@@ -308,16 +344,22 @@ def main():
     summary=json.loads((tables/'summary.json').read_bytes())
     runs={(r['seed'],r['mode'],r['arm']):r for r in summary['runs']}
     assert len(summary['runs'])==len(runs)==108 and set(runs)==set(labels)
+    if sys.argv[1:] not in ([],["--raw"]):
+        raise SystemExit("Run audit.py with no arguments for the public pairs, or --raw for runner archives")
+    original = "--raw" in sys.argv
     hashes=set()
     bootsets=set()
     raw,est,timing,leads={},{},{},{}
     for seed in seeds:
         folder=tables/str(seed)
-        payments=read_csv(folder)
+        payments=read_csv(folder) if original else read_projection(folder)
         with zipfile.ZipFile(folder/'decisions.jsonl.zip') as archive:
             decisions=list(map(json.loads,archive.read('decisions.jsonl').splitlines()))
         assert len(payments)==14700 and len(decisions)==4900
-        hashes.update(row['txhash'] for row in payments)
+        if original:
+            hashes.update(row['txhash'] for row in payments)
+        else:
+            hashes.update((seed,row["mode"],row["sent"]) for row in payments)
         network=list(map(json.loads,(folder/'network.jsonl').read_bytes().splitlines()))
         assert len(network)==3 and len({tuple(n['boots']) for n in network})==1
         for n in network:
@@ -337,7 +379,7 @@ def main():
             raw[name],est[name],timing[name],leads[name]=verify_run(name,batch,online,n,runs[name])
     assert len(hashes)==529200 and len(bootsets)==108
     assert set(raw)==set(labels)
-    print("Verified 108 runs, 108 distinct boot digests, 529200 hashes and 176400 decision times.")
+    print("Verified 108 runs, 108 distinct boot digests, 529200", "hashes" if original else "distinct dispatches", "and 176400 decision times.")
     totals={k:sum(x[k] for x in raw.values()) for k in next(iter(raw.values())) if not k.endswith('_pct')}
     totals['review_slots_per_method']=17640
     totals['before_receipt_pct']=100*totals['before_receipt']/totals['scored']

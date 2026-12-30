@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts under bursty traffic · Ledger Payment Bench</title>
+<meta name="description" content="Explore how much advance warning a gateway gets when payment traffic surges. Compare 14 alert policies on fresh Stellar Core measurements.">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="stylesheet" href="../live/live.css">
+<link rel="stylesheet" href="burst.css">
+<script defer src="data.js"></script>
+<script defer src="burst.js"></script>
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<header><div class="wrap row">
+<a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt="">Ledger Payment Bench</a>
+<nav aria-label="Related pages"><a href="../pacing/">Earlier experiment</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/burst-test">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div class="eyebrow"><i></i>ANET Lab <span>/</span> Stellar Core 30 <span>/</span> Traffic bursts</div>
+<h1>Can early alerts keep up with a surge?</h1>
+<p>A gateway can flag one in ten payment pairs. It must spot pairs where only one payment will arrive within five seconds. We tested whether learning when that risk peaks helps the gateway warn before either payment arrives.</p>
+</div>
+<p id="error">Interactive results require JavaScript and the recorded data. <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/burst-test/tables">Open the tables ↗</a></p>
+<div id="results" hidden>
+<section class="panel" aria-labelledby="main-heading">
+<div class="filters">
+<div><label for="group">Traffic or ledger setting</label>
+<select id="group">
+<option value="bursts">Both surges · Flash + Train</option>
+<option value="flash">Flash · 80 and 280/s</option>
+<option value="train">Train · 110 and 260/s</option>
+<option value="level">Level · steady 140/s</option>
+<option value="A">Surges · A · 5 s / 1,000 ops</option>
+<option value="C">Surges · C · 4.5 s / 900 ops</option>
+<option value="all">All three profiles</option>
+</select></div>
+<div><label for="other">Compare Learned peak with</label><select id="other"></select></div>
+<div><div class="label" id="deadline">Alert deadline</div>
+<div class="seg" role="group" aria-labelledby="deadline">
+<button type="button" data-lead="before" aria-pressed="true">Before receipt</button>
+<button type="button" data-lead="lead250" aria-pressed="false">≥250 ms earlier</button>
+</div></div>
+</div>
+<div class="layout">
+<div class="plot">
+<div class="row"><h2 id="main-heading">How many cases did each policy catch?</h2><span class="tag" id="scope"></span></div>
+<p class="note" id="population"></p>
+<div id="bars"></div>
+<div class="row title-line"><h3>Change in recall by profile</h3><span class="units">percentage points (pp)</span></div>
+<div id="profiles" role="group" aria-label="Compare one traffic profile"></div>
+<p class="note" id="profiles-note"></p>
+</div>
+<aside aria-live="polite" aria-atomic="true">
+<div class="label">Learned peak minus</div><h3 id="reference"></h3>
+<p class="big"><strong id="gain"></strong> <span id="unit">pp</span></p>
+<p id="range"></p><div id="axis" aria-hidden="true"></div>
+<p id="wins" class="small"></p><p id="interpret" class="small"></p>
+</aside>
+</div>
+<div class="strip"><strong>How to read recall.</strong> We average the share of target cases caught in each run, first within each job and then across jobs. Counts pool the runs. <span id="missing"></span><a href="#tests">See the fixed tests ↓</a></div>
+</section>
+
+<section class="panel padded" aria-labelledby="job-heading">
+<div class="row"><h2 id="job-heading">How consistent was the difference?</h2>
+<div class="seg" role="group" aria-label="Order jobs by"><button type="button" data-sort="seed" aria-pressed="true">Job ID</button><button type="button" data-sort="effect" aria-pressed="false">Effect size</button></div></div>
+<p class="text" id="job-summary"></p>
+<div class="legend"><span><i class="blue"></i>Learned peak ahead</span><span><i class="orange"></i><span id="other-legend"></span></span><span><i class="even"></i>Tied</span></div>
+<div id="jobs" role="group" aria-label="Select a job to view its payment streams"></div>
+<div class="detail">
+<div class="row"><h3 id="job-title"></h3><a id="source" target="_blank" rel="noopener">Job records ↗</a></div>
+<p class="note" id="job-note"></p>
+<div id="streams" aria-live="polite"></div>
+<p class="note">Each bar represents one planned second. The dashed line marks 200 payments/s, the nominal capacity of both ledger settings. The first ten seconds in gray warm up the network. The remaining twenty count toward the alert budget.</p>
+</div>
+</section>
+
+<section class="panel padded" id="tests" aria-labelledby="test-heading">
+<div class="row"><h2 id="test-heading">Which comparisons passed the statistical tests?</h2><span class="tag">Fixed before collection</span></div>
+<p class="text">The primary test compares Learned peak with Earlier trees on both surges, before first receipt. The eight secondary tests use the same data and a Holm adjustment for multiple comparisons. This panel stays fixed when you change the filters.</p>
+<div class="gates">
+<div><span class="label">Primary test</span><h3 id="primary"></h3><p class="small" id="primary-detail"></p></div>
+<div><span class="label">Secondary tests</span><h3 id="secondary"></h3><p class="small" id="secondary-detail"></p></div>
+</div>
+<div id="forest" role="group" aria-label="Paired differences with individual 95% intervals"></div>
+<p class="note">Differences are in percentage points. The vertical line marks zero. Intervals are individual two-sided 95% paired t intervals. Primary p is unadjusted. Each secondary p uses Holm adjustment. Select a policy name to inspect the corresponding comparison above.</p>
+<details><summary>What makes a result count?</summary>
+<p>The primary test requires all 72 surge runs to have target cases, a positive lower confidence bound over 36 jobs, a two-sided p below 0.05 and a positive mean change in both Flash and Train. Each secondary comparison requires primary success, a positive gain and an adjusted p below 0.05. “Inconclusive” means the test did not establish an improvement.</p>
+<p id="sensitivity"></p></details>
+</section>
+
+<section class="panel padded">
+<h2>Inside the experiment</h2>
+<details><summary>How is the alert window learned?</summary>
+<p>Historical runs used steady traffic at 100 payments/s and bursts at 120 and 240/s. A quadratic logistic model estimates when the risk peaks using the timing of earlier receipts, pending payments and the recent send rate. The gateway opens its review window earlier when it has more unused credits. A surge shortens the window because pairs arrive faster. Each policy earns one credit every tenth pair, holds at most ten and spends all credits by the end. <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/burst-test/burst.md">See the fitted model ↗</a></p>
+<p>Fixed lead uses the same spending rule with a peak fixed 700 ms before the projected close, a value chosen using historical data. Fixed window keeps the learned peak and always opens 80 ms before it. Last receipt uses the latest frame as its reference. Earlier trees learned when to spend from historical outcomes. <a href="../pacing/">Explore the earlier experiment →</a></p></details>
+<details><summary>What changed in the new traffic?</summary>
+<p>Flash shuffles one second at 80 payments/s and one at 280/s in every two-second block. Train rotates a five-second pattern of two seconds at 260/s and three at 110/s. Level holds at 140/s. The new schedules were withheld from model fitting. These controlled workloads were specified in advance.</p>
+<p>Each job uses one ledger setting. A targets five seconds with 1,000 operations per ledger. C targets 4.5 seconds with 900. Both imply 200 operations/s. Comparing the two job groups cannot isolate a ledger effect.</p></details>
+<details><summary>What did the gateway know at decision time?</summary>
+<p>It saw dispatch times, the planned pair count, the ledger setting and decoded frames received over 100 ms earlier. The gateway made a decision when sending the second payment. A late alert still cost one credit. The gateway logged every rule’s decision without changing payment routes. The 250 ms filter requires at least a quarter second of warning before the first receipt.</p></details>
+<details><summary>What can these measurements establish?</summary>
+<p>Two guest machines ran four validators. Agreement required three votes. The parent VM ran the submitters and observer. All three shared a host in each job. This benchmark measures alerts in a controlled system. Regional performance, staffing capacity and the effect of intervention on payments remain open questions.</p>
+<p class="links"><a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/burst-test/design.md">Study design ↗</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/burst-test/tables">Raw records ↗</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/burst-test/analyze_results.py">Analysis code ↗</a></p></details>
+</section>
+</div></main>
+<footer class="wrap row"><a href="../">← All experiments</a><a href="../pacing/">Earlier experiment</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/burst-test/tables">Data ↗</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/burst-test/design.md">Design ↗</a><span>ANET Lab · Ledger Payment Bench</span></footer>
+</body>
+</html>
