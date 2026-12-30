@@ -1,0 +1,4 @@
+trials/
+*.log
+__pycache__/
+export/
