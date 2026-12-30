@@ -1,0 +1,20 @@
+# Keep local keys, raw metadata and new runs out of version control.
+/live/
+/trials/
+*.cfg
+*.db*
+*.xdr
+*.log
+*.out
+*.key
+*.pem
+*.pyc
+__pycache__/
+.venv/
+
+/launch.sh
+/run_one.py
+/entry_bridge.py
+/schedule.py
+/collect.py
+/verify_xdr.py

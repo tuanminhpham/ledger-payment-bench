@@ -1,0 +1,13 @@
+# Independent check of alert ranking
+
+The initial four hosted jobs (5100–5103) did not establish a Brier advantage in both traffic regimes. Their retrospective top-decile recall suggested a separate question: with the same review capacity, can the original model identify more pairs in which exactly one payment was observed within five seconds? This follow-up was chosen after the first hosted results. It does not change the primary outcome of the earlier [transfer experiment](../transfer-test/design.md). No local evaluation outcomes are used to select the new test.
+
+## Fixed test
+
+- Use eight new hosted jobs 5200–5207, each on a fresh standard Ubuntu runner. Run both A/C pairs with the existing [workloads](../transfer-test/schedule.py), steady then surge, with two private networks per pair. Do not reuse any earlier evaluation seed. Verify each observer audit and include all runs. Do not extend the sample in response to results.
+- Use the exact [prediction code](../transfer-test/predict.py) and [settings](../transfer-test/model-plan.md) from commit 2213243c7ec8f3484c9dc2b178a2ab2a00d63ff7. Training stays at 24 historical runs. The four comparators are historical mean by arm, phase bins, phase and outstanding load, and regularized logistic regression.
+- Within each run, rank all eligible pairs after the first ten seconds by the predicted probability of exactly one timely payment. Flag the highest 10%. Share remaining slots proportionally at ties. Score the fraction of all true events captured. A run with no events has undefined recall and its absence must be reported.
+- Average the four run-level recalls equally per job. Compute the eight paired differences in recall, boosting minus each comparator. Require higher average recall against every comparator under both traffic profiles, and a positive lower endpoint for each combined two-sided 95% t interval across jobs. The intervals are descriptive and conditional on the frozen training set. Keep the new jobs separate from all previous tests.
+- Preserve the Brier scores for both outcomes. As a secondary sensitivity analysis, fit each unchanged estimator on 40 runs, adding only the first 16 hosted runs (5100–5103) to the 24 calibration runs. Evaluate all methods on the same new jobs. No model selection from the new labels. No local transfer labels enter either training set.
+
+This is capacity-constrained ranking after a run, using probabilities formed at dispatch. Retrospective ranking is not a live alert policy or evidence that an alert can prevent a delay. A positive result would motivate testing an online policy under a prospective quota.

@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seed: [5100, 5101, 5102, 5103]
+        seed: [5200, 5201, 5202, 5203, 5204, 5205, 5206, 5207]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,7 +52,8 @@ jobs:
           SEED: ${{ matrix.seed }}
         run: |
           set -euo pipefail
-          cd transfer-test
+          python3 alert-test/prepare.py
+          cd alert-test
           mkdir -p tables
           # Only network namespace setup requires privileges.
           sudo unshare --net -- bash -eu -c '
@@ -77,8 +78,8 @@ jobs:
         with:
           name: measurements-${{ matrix.seed }}
           path: |
-            transfer-test/tables/attempts.csv.zip
-            transfer-test/tables/runs.csv
-            transfer-test/tables/verified.jsonl
+            alert-test/tables/attempts.csv.zip
+            alert-test/tables/runs.csv
+            alert-test/tables/verified.jsonl
           if-no-files-found: error
           retention-days: 14
