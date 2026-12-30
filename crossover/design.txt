@@ -1,0 +1,12 @@
+Stellar Core private replication, local 7 nodes, one run per cell, binary 30.0.0.
+Four matched original schedules 1300-1303; 2 targets x 2 fully crossed send orders.
+Keep 190/s, 45s, one-to-one matching of consecutive sends in original index,
+original phases, planned times, node assignments and comparison path over the 45s.
+5 irregular bursts, 90/450 bins high, matched counts, separate 10s tail.
+Change in percent scoring burst later (+1), earlier (-1), same ledger (0), all pairs.
+Average both orders equally within each schedule. Average schedules equally.
+Report both order strata, schedule range, and exploratory 95% t interval over 4
+schedule means (df3). Positive replication requires the interval to exclude zero
+above and positive order-specific pooled results. A point estimate within the
+interval is not confirmation of effect size. Also check hits within 5 s.
+Preserve all completed trials. Flag measurement failures and verify XDR logs.

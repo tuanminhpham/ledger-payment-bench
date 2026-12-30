@@ -1,41 +1,61 @@
-# Do Faster Ledgers Mean Faster Payments?
+# Do faster ledgers mean faster payments?
 
-[Explore the interactive demo](https://tuanminhpham.github.io/ledger-payment-bench/) · [Pilot data and methods](pilot/README.md) · [Reproduce the results](#reproduce-the-results)
+[Explore payment deadlines](https://tuanminhpham.github.io/ledger-payment-bench/) · [Compare ledger order](https://tuanminhpham.github.io/ledger-payment-bench/#order) · [Get the follow-up data](crossover/tables/) · [Reproduce the results](#reproduce-the-results)
 
-**More payments met a five-second deadline in all eight paired trials** when the ledger target dropped from 5.0 to 4.5 seconds. ANET Lab measured 72,000 synthetic payments on local, seven-node Stellar Core networks. In the demo, move the deadline from one to eight seconds and compare individual trials.
+**More payments met a five-second deadline. Which path had to wait for a later ledger depended on how we ran the comparison.** ANET Lab tested two ledger targets on private seven-node Stellar Core 30.0.0 networks. The follow-up used irregular delays and crossed both send orders with both targets. All 136,800 synthetic payments succeeded.
 
 ## How many payments arrived on time?
 
-The clock starts at actual dispatch and stops when the observer receives the ledger containing a successful result. Every attempt counts. All 72,000 payments eventually succeeded. The measurement excludes wallet notifications.
+We measured elapsed time from actual dispatch until an observer received the ledger record. We checked each transaction hash and execution result. Late attempts stay in the denominator. The clock excludes wallet notifications.
 
-| Offered load | 5.0 s target | 4.5 s target | Gain in percentage points |
-| --- | ---: | ---: | ---: |
-| 10 payments/s | 1,507 / 1,800 (83.72%) | 1,650 / 1,800 (91.67%) | +7.94 |
-| 190 payments/s | 26,798 / 34,200 (78.36%) | 30,851 / 34,200 (90.21%) | +11.85 |
+| Experiment | Load | 5.0 s target | 4.5 s target | Gain |
+| --- | ---: | ---: | ---: | ---: |
+| [Irregular bursts, both orders](crossover/FINDINGS.md) | 190/s | 53,159 / 68,400 (77.72%) | 62,173 / 68,400 (90.90%) | **+13.18 pp** |
+| [Periodic bursts](pilot/metrics.csv) | 190/s | 26,798 / 34,200 (78.36%) | 30,851 / 34,200 (90.21%) | +11.85 pp |
+| [Periodic bursts](pilot/metrics.csv) | 10/s | 1,507 / 1,800 (83.72%) | 1,650 / 1,800 (91.67%) | +7.94 pp |
 
-Gains use unrounded [rates](pilot/metrics.csv). At 190 payments/s, the pooled gain was +10.99 points on the bursty path and +12.71 points on the path with the same delays shuffled. The shuffled path gained more in [all four high-load pairs](pilot/paired.csv). At 10 payments/s, the ordering varied across pairs.
+Each gain is the difference in unrounded rates, in percentage points (pp). In the follow-up the bursty path gained **13.19 pp** and the shuffled path gained **13.16 pp**. Starting the clock at planned dispatch gave an overall gain of 13.20 pp. The [separate-decoder check](pilot/diagnostic_paired.csv) contains another 34,200 attempts and stays separate from the main comparisons.
 
-Two additional [diagnostic pairs](pilot/diagnostic_paired.csv) ran the decoder in a separate process at 190 payments/s. Their 34,200 attempts yielded a gain of 12.39 points and are excluded from the table.
+## Which payment waited for a later ledger?
 
-Each load had four matched 45-second trials on one host. Payments in the same ledger share timing, and the nine-second delay cycle could align with the 4.5-second target. These observations cannot isolate the effect of delay ordering or predict public-network performance.
+We paired consecutive payments, one per path. The **inclusion gap** is the percentage of all pairs where the bursty payment entered a later ledger minus the percentage where the shuffled payment did. Pairs in the same ledger count in the denominator. A positive shift means the bursty path waited for a later ledger more often relative to the shuffled path when the target shortened. This measure uses ledger positions and has no deadline.
+
+| Delays and send order at 190/s | Pairs per target | Gap at 5.0 s | Gap at 4.5 s | Shift |
+| --- | ---: | ---: | ---: | ---: |
+| Periodic, original | 17,100 | −0.30 pp | +1.35 pp | +1.65 pp |
+| Irregular, original | 17,100 | −0.99 pp | +0.39 pp | +1.38 pp |
+| Irregular, reversed | 17,100 | +0.26 pp | −0.89 pp | −1.16 pp |
+| **Irregular, both orders** | **34,200** | **−0.36 pp** | **−0.25 pp** | **+0.11 pp** |
+
+The last row combines the two irregular orders. The original order put the bursty payment second in three of four schedules. Reversing the order swapped the two sends within every pair. Both paths received the same number of 20 ms and 120 ms delay bins.
+
+Across four schedule means, the exploratory 95% t interval was **−1.81 to +2.03 pp**. It includes zero and the earlier +1.65 pp estimate. The follow-up did not establish a consistent direction. See the [per-schedule results](crossover/FINDINGS.md), [pre-run design](crossover/design.txt) and [recorded delays](crossover/tables/traces.json).
+
+## What the measurements cover
+
+The repository contains 243,000 attempts across 36 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
+
+Payments sharing a ledger are dependent. Four networks ran concurrently on one host in each follow-up schedule. Dispatch lag varied. The periodic baseline was recorded separately, and keeping a cap of 1,000 operations per ledger changes nominal capacity per second when the target changes. These measurements cannot isolate a single cause or predict public-network performance.
 
 ## Reproduce the results
 
-From the repository root, run the offline check with Python 3.12. It uses only the standard library.
+Run these offline checks from the repository root with Python 3.12 and the standard library.
 
 ```sh
 python3 pilot/reproduce.py
+(cd crossover && python3 verify_tables.py)
 ```
 
-The check verifies nine files, reconciles 106,200 payment records across 20 runs and rebuilds four tables byte for byte. See the [pilot guide](pilot/README.md) for the data fields, audit limits and instructions for running fresh trials.
+The checks verify file integrity, reconcile successful transactions with the recorded execution audits and recompute the reported statistics. To run new private networks, follow the [original instructions](pilot/README.md#run-a-fresh-experiment) or [follow-up instructions](crossover/README.md#optional-fresh-experiment). Keep generated node credentials and raw logs local.
 
 ## Run the demo locally
 
-[Rebuild the deadline curves](tools/build_demo_data.py) from the two payment archives and serve the static site.
+Rebuild [the demo data](tools/build_demo_data.py) from the payment archives, matched counts and delay traces. The site runs entirely in the browser.
 
 ```sh
 python3 tools/build_demo_data.py
+python3 tools/verify_demo.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. Each view exports its own CSV.

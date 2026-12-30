@@ -17,12 +17,13 @@ let groups, seeds;
 
 function experiment() {
   const diagnostic = load.value === "diag";
-  groups = rows.filter(r => diagnostic ? r.cohort === "diagnostic" :
+  const followUp = ["balanced", "original", "reversed"].includes(load.value);
+  groups = rows.filter(r => followUp ? r.cohort === load.value : diagnostic ? r.cohort === "diagnostic" :
     r.cohort === "main" && r.rate === Number(load.value));
   seeds = [...new Set(groups.map(r => r.seed))];
   const current = trial.value;
   trial.replaceChildren(...seeds.map(s => new Option(
-    s === "all" ? "All " + (seeds.length - 1) + " pairs" : "Pair " + s, s)));
+    s === "all" ? "All " + (seeds.length - 1) + " schedules" : "Schedule " + s, s)));
   trial.value = seeds.includes(current) ? current : "all";
   render();
 }
@@ -93,14 +94,14 @@ function table(index) {
   const above = trials.filter(r => r.gap > 1e-9).length;
   const relation = Math.abs(gap) < 1e-9 ? "both paths had the same gain" :
     `the gain on the bursty path was ${Math.abs(gap).toFixed(2)} pp ${gap < 0 ? "lower" : "higher"} than on the shuffled path`;
-  el("finding").textContent = `At ${seconds(+slider.value)}, ${relation} across all pairs. ` +
-    (below + above === 0 ? "The paths tied in every pair." :
-      `The bursty path had a ${below >= above ? "lower" : "higher"} gain in ${Math.max(below, above)} of ${trials.length} pairs.`);
+  el("finding").textContent = `At ${seconds(+slider.value)}, ${relation} across all schedules. ` +
+    (below + above === 0 ? "The paths tied in every schedule." :
+      `The bursty path had a ${below >= above ? "lower" : "higher"} gain in ${Math.max(below, above)} of ${trials.length} schedules.`);
   el("caption").textContent = "Change in on-time payments by path at " + seconds(+slider.value) + ", in percentage points";
   el("pertrial").innerHTML = results.map(r => {
     const width = r.gap * 48 / scale;
     return `<tr class="${r.seed === trial.value ? "chosen" : ""}">
-      <th scope="row">${r.seed === "all" ? "All pairs" : r.seed}</th>
+      <th scope="row">${r.seed === "all" ? "All schedules" : r.seed}</th>
       <td>${signed(r.burst.gain)}</td><td>${signed(r.shuffle.gain)}</td>
       <td>${signed(r.gap)}</td><td class="viz"><div class="mini"><i style="left:${50 + Math.min(0, width)}%;width:${Math.abs(width)}%;background:${width < 0 ? "#bf5b2b" : "#16786e"}"></i></div></td></tr>`;
   }).join("");
@@ -126,10 +127,11 @@ function render() {
       <small>${count(r.hits[index])} of ${count(r.sent)} on time</small></div>`;
   }).join("");
   el("sample").textContent = count(pair[0].sent) + " attempts per target · " +
-    (trial.value === "all" ? (seeds.length - 1) + " pairs" : "Pair " + trial.value);
+    (trial.value === "all" ? (seeds.length - 1) + " schedules" : "Schedule " + trial.value);
   const [f, b] = pair;
-  el("context").textContent = `With the shorter target, median time changed from ${b.p50.toFixed(2)} to ${f.p50.toFixed(2)} s and the 95th percentile from ${b.p95.toFixed(2)} to ${f.p95.toFixed(2)} s.` +
-    (f.cohort === "diagnostic" ? " This separate-decoder experiment uses only pairs 1300 and 1301." : "");
+  const note = { balanced: "Both send orders carry equal weight.", original: "The bursty path led only in schedule 1303.", reversed: "Each pair swaps its two send slots." };
+  el("context").textContent = `${b.rate} payments/s · Median time changed from ${b.p50.toFixed(2)} to ${f.p50.toFixed(2)} s and the 95th percentile from ${b.p95.toFixed(2)} to ${f.p95.toFixed(2)} s.` +
+    (f.cohort === "diagnostic" ? " This check uses schedules 1300 and 1301." : " " + (note[f.cohort] || ""));
   draw(pair, index);
   table(index);
 }
@@ -176,7 +178,7 @@ trial.addEventListener("change", render);
 slider.addEventListener("input", render);
 el("csv").addEventListener("click", exportCsv);
 el("reset").addEventListener("click", () => {
-  load.value = "190";
+  load.value = "balanced";
   trial.value = "all";
   slider.value = 5000;
   path = "both";
