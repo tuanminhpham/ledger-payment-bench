@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Do faster ledgers mean faster payments? · Ledger Payment Bench</title>
-<meta name="description" content="Compare 4.5 s and 5.0 s ledger targets on seven-node Stellar Core networks. Explore payment deadlines, irregular delays and reversed send order across 243,000 attempts.">
+<meta name="description" content="Compare 4.5 s and 5.0 s ledger targets on seven-node Stellar Core networks. Explore payment deadlines, send order and a matched capacity experiment.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="capacity.css?v=3">
 <script defer src="data.js?v=2"></script>
 <script defer src="app.js?v=2"></script>
-<script defer src="order.js?v=2"></script>
+<script defer src="capacity-data.js?v=3"></script>
+<script defer src="capacity.js?v=3"></script>
+<script defer src="order.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#explore">Skip to results</a>
@@ -21,12 +24,13 @@
   <div class="intro">
     <div class="kicker"><i></i> ANET Lab <span>/</span> Stellar Core 30.0.0 <span>/</span> Seven-node pilot</div>
     <h1>Do faster ledgers mean faster payments?</h1>
-    <p>Compare 4.5 s and 5.0 s targets across 243,000 recorded payments on private networks.</p>
+    <p>Compare 4.5 s and 5.0 s targets across <span id="payment-count">243,000</span> recorded payments on private networks.</p>
   </div>
   <noscript>Enable JavaScript to explore the measurements, or read the <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">pilot tables</a>.</noscript>
   <nav class="views" aria-label="Measurement">
     <a href="#deadlines" id="timing-tab" aria-current="page" aria-controls="timing-view"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3.5 2"/></svg>Payment deadlines</a>
     <a href="#order" id="order-tab" aria-controls="order-view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15m-4-4 4 4-4 4M18 14H3m4 4-4-4 4-4"/></svg>Ledger order</a>
+    <a href="#capacity" id="capacity-tab" aria-controls="capacity-view" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16h16M4 12V8m6 4V3m6 9V6" stroke-width="2"/></svg>Capacity</a>
   </nav>
   <div id="timing-view">
   <section class="interactive" aria-label="Payment timing explorer">
@@ -122,9 +126,53 @@
       <p class="foot">Each strip shows 45 seconds of assigned delays in 100 ms bins. Blue marks 120 ms of delay and gray marks 20 ms. Queuing can change the delays actually experienced.</p>
     </section>
   </div>
-  <section class="block" id="method"><div class="head"><h2>How the pilot worked</h2><a class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">Data &amp; code ↗</a></div>
+  <div id="capacity-view" hidden>
+    <section class="interactive" aria-labelledby="cap-title">
+      <div class="order-head">
+        <div><h2 id="cap-title">What changes at the same nominal capacity?</h2>
+        <p>A and C both allow 200 classic operations per second. B keeps A’s larger batch size at C’s shorter interval, raising the nominal limit to 222.2 operations per second.</p></div>
+        <div class="field"><label for="cap-schedule">Schedule</label><select id="cap-schedule"></select></div>
+      </div>
+      <div class="board">
+        <section class="cap-rates" aria-labelledby="cap-measure">
+          <div class="seg cap-switch" role="group" aria-label="Measurement">
+            <button type="button" data-metric="split" aria-pressed="true">Split risk</button>
+            <button type="button" data-metric="hit" aria-pressed="false">5 s · actual send</button>
+            <button type="button" data-metric="planned_hit" aria-pressed="false">5 s · planned send</button>
+          </div>
+          <h3 id="cap-measure"></h3>
+          <p id="cap-explanation"></p>
+          <div id="cap-bars"></div>
+        </section>
+        <aside aria-live="polite" aria-atomic="true">
+          <div class="eyebrow">C − A · Equal nominal rate</div>
+          <div class="delta"><strong id="cap-effect"></strong> <abbr title="percentage points">pp</abbr></div>
+          <p id="cap-interpretation"></p>
+          <p id="cap-interval"></p>
+          <div id="cap-others"></div>
+        </aside>
+      </div>
+      <div class="context"><strong>How to read the comparisons.</strong> C − A changes both the ledger interval and the batch limit. B − A keeps the batch limit fixed. B − C keeps the interval fixed. Each difference uses unrounded rates and is measured in percentage points (pp). These comparisons cannot isolate a pure timing effect.</div>
+    </section>
+    <section class="block" aria-labelledby="cap-breakdown">
+      <div class="head"><h2 id="cap-breakdown">Changes by schedule</h2><button type="button" class="plain" id="cap-csv">Export CSV</button></div>
+      <p id="cap-details"></p>
+      <div class="tablewrap"><table>
+        <caption class="sr" id="cap-caption"></caption>
+        <thead><tr><th scope="col">Schedule</th><th scope="col">C − A (pp)</th><th scope="col">B − A (pp)</th><th scope="col">B − C (pp)</th></tr></thead>
+        <tbody id="cap-rows"></tbody>
+      </table></div>
+      <p class="foot">“All” averages four matched schedule differences with equal weight. The descriptive 95% t intervals use those four differences and three degrees of freedom. Payments in the same ledger share timing. A single schedule has no interval. The CSV includes all three measures and all schedules.</p>
+    </section>
+    <section class="block" aria-labelledby="cap-design">
+      <div class="head"><h2 id="cap-design">Inside the capacity experiment</h2><a class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/rate-test">Data &amp; code ↗</a></div>
+      <p>Four new schedules each ran on three private seven-node networks, one per configuration. Each network sent 190 payments/s for 30 seconds. All three configurations replayed the same planned sends and irregular delay patterns for each schedule. The 12 runs added 68,400 payments.</p>
+      <p>Each pair sent one payment per path to the same entry validator. We randomized the order so each path went first in exactly half the pairs per run. A separate process decoded the observer’s ledger records. The networks shared a host, so scheduling and queueing can affect the measurements.</p>
+    </section>
+  </div>
+  <section class="block" id="method"><div class="head"><h2>How the pilot worked</h2><a id="method-source" class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">Data &amp; code ↗</a></div>
     <div class="details">
-      <details open><summary>What counted as on time?</summary><p>Each payment had one classic operation. A nonvoting observer had to receive the complete ledger record by the selected deadline. We then matched the transaction hash and verified execution. The clock starts at actual client submission. The denominator includes all attempts, including late ones. The measurement ends before any wallet notification.</p></details>
+      <details open><summary>What counted as on time?</summary><p>Each payment had one classic operation. A nonvoting observer had to receive the complete ledger record by the selected deadline. We then matched the transaction hash and verified execution. The clock starts at actual client submission unless you select planned send in the capacity experiment. The denominator includes all attempts, including late ones. The measurement ends before any wallet notification.</p></details>
       <details><summary>How did the two paths differ?</summary><p>In each private seven-node network, two submission nodes sent equal traffic to the same validator. A relay imposed 20 or 120 ms in each direction in 100 ms bins. One path grouped the longer delays into bursts. The other shuffled the same bins. The actual delays can differ because messages queue in order. We swapped the paths across trials.</p></details>
       <details><summary>Which runs can I compare?</summary><p>Each private network had four validators, two submitters and one observer. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">periodic experiment</a> used 72,000 payments at 10 and 190 payments/s. A separate decoder check added 34,200. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">follow-up</a> reused the four high-load schedules with five irregular bursts per schedule. It crossed two targets and two send orders, giving 16 runs and 136,800 payments. Each run lasted 45 seconds with 1,000 classic operations per ledger and a local timing override.</p></details>
       <details><summary>How far do the results generalize?</summary><p>A nine-second cycle could align with two 4.5-second ledgers. The irregular runs used both send orders, but the periodic comparison was recorded separately. The two targets also differ in forwarding allowance and nominal capacity per second. Processes shared a host, and planned and actual send times differed under load. Many payments share a ledger. The four schedules provide limited independent evidence. These data cannot establish a cause or predict public network performance.</p></details>

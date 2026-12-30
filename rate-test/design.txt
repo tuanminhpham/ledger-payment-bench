@@ -1,0 +1,12 @@
+Private controlled rate test, fixed before the runs.
+Four fresh independent schedule draws 2400 to 2403, 30 s each at 190/s.
+Concurrent matched triplets per draw, rotating start slots, separate metadata decoder.
+A 5000 ms, 1000 ops. B 4500 ms, 1000 ops. C 4500 ms, 900 ops.
+Each pair sends one payment per path in a randomized, exactly balanced order.
+Primary pilot estimate in percentage points is C minus A, share of all consecutive
+non-overlapping pairs split across ledgers. Equal-weight the four schedules.
+Also report B minus A and B minus C, signed inclusion gap, deadline from actual
+and planned dispatch, dispatch lag and a one-slot offset sensitivity check.
+Report descriptive 95% t intervals on schedules (df=3), retain failures, and flag
+incomplete pairs. A shorter interval changes batch size at equal nominal rates.
+This experiment cannot identify a pure effect of ledger timing.

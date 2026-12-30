@@ -122,13 +122,21 @@
   }
 
   function view() {
-    if (location.hash && !["#order", "#deadlines"].includes(location.hash)) return;
-    const orderMode = location.hash === "#order";
-    el("order-view").hidden = !orderMode;
-    el("timing-view").hidden = orderMode;
-    el(orderMode ? "order-tab" : "timing-tab").setAttribute("aria-current","page");
-    el(orderMode ? "timing-tab" : "order-tab").removeAttribute("aria-current");
-    if (!orderMode) render();
+    // Keep the active measurement when following an in-page link such as #method.
+    const destinations = new Map([["", "timing"], ["#deadlines", "timing"],
+      ["#order", "order"], ["#capacity", "capacity"]]);
+    if (!destinations.has(location.hash)) return;
+    const requested = destinations.get(location.hash);
+    const current = el(requested + "-tab").hidden ? "timing" : requested;
+    for (const id of ["timing", "order", "capacity"]) {
+      el(id + "-view").hidden = id !== current;
+      const tab = el(id + "-tab");
+      if (id === current) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    }
+    el("method-source").href = "https://github.com/tuanminhpham/ledger-payment-bench/tree/main/" +
+      (current === "capacity" ? "rate-test" : "crossover");
+    if (current === "timing") render();
   }
   sample.addEventListener("change", () => {
     plot();

@@ -1,10 +1,14 @@
 # Do faster ledgers mean faster payments?
 
-[Explore payment deadlines](https://tuanminhpham.github.io/ledger-payment-bench/) · [Compare ledger order](https://tuanminhpham.github.io/ledger-payment-bench/#order) · [Get the follow-up data](crossover/tables/) · [Reproduce the results](#reproduce-the-results)
+[Compare matched capacity](https://tuanminhpham.github.io/ledger-payment-bench/#capacity) · [Explore payment deadlines](https://tuanminhpham.github.io/ledger-payment-bench/) · [Compare ledger order](https://tuanminhpham.github.io/ledger-payment-bench/#order) · [Get the follow-up data](crossover/tables/) · [Reproduce the results](#reproduce-the-results)
 
-**More payments met a five-second deadline. Which path had to wait for a later ledger depended on how we ran the comparison.** ANET Lab tested two ledger targets on private seven-node Stellar Core 30.0.0 networks. The follow-up used irregular delays and crossed both send orders with both targets. All 136,800 synthetic payments succeeded.
+**How much of the change survives a matched rate?** In [12 fresh runs](rate-test/FINDINGS.md) with 68,400 payments, shortening the target from 5.0 s to 4.5 s changed the share of payment pairs in different ledgers by **−2.03 pp** at the same ledger cap. At the same nominal rate of 200 classic operations/s, the change was **+0.18 pp**. Its exploratory 95% interval includes zero. Four short schedules cannot establish equivalence.
 
-## How many payments arrived on time?
+ANET Lab tested private seven-node Stellar Core 30.0.0 networks. [Check the three settings and individual schedules](rate-test/README.md) or compare the earlier experiments below. All differences use unrounded rates, expressed in percentage points (pp).
+
+## Earlier experiments with 1,000 operations per ledger
+
+### How many payments arrived on time?
 
 We measured elapsed time from actual dispatch until an observer received the ledger record. We checked each transaction hash and execution result. Late attempts stay in the denominator. The clock excludes wallet notifications.
 
@@ -16,7 +20,7 @@ We measured elapsed time from actual dispatch until an observer received the led
 
 Each gain is the difference in unrounded rates, in percentage points (pp). In the follow-up the bursty path gained **13.19 pp** and the shuffled path gained **13.16 pp**. Starting the clock at planned dispatch gave an overall gain of 13.20 pp. The [separate-decoder check](pilot/diagnostic_paired.csv) contains another 34,200 attempts and stays separate from the main comparisons.
 
-## Which payment waited for a later ledger?
+### Which payment waited for a later ledger?
 
 We paired consecutive payments, one per path. The **inclusion gap** is the percentage of all pairs where the bursty payment entered a later ledger minus the percentage where the shuffled payment did. Pairs in the same ledger count in the denominator. A positive shift means the bursty path waited for a later ledger more often relative to the shuffled path when the target shortened. This measure uses ledger positions and has no deadline.
 
@@ -33,7 +37,7 @@ Across four schedule means, the exploratory 95% t interval was **−1.81 to +2.0
 
 ## What the measurements cover
 
-The repository contains 243,000 attempts across 36 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
+The repository contains 311,400 attempts across 48 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
 
 Payments sharing a ledger are dependent. Four networks ran concurrently on one host in each follow-up schedule. Dispatch lag varied. The periodic baseline was recorded separately, and keeping a cap of 1,000 operations per ledger changes nominal capacity per second when the target changes. These measurements cannot isolate a single cause or predict public-network performance.
 
@@ -44,6 +48,7 @@ Run these offline checks from the repository root with Python 3.12 and the stand
 ```sh
 python3 pilot/reproduce.py
 (cd crossover && python3 verify_tables.py)
+python3 rate-test/reproduce.py
 ```
 
 The checks verify file integrity, reconcile successful transactions with the recorded execution audits and recompute the reported statistics. To run new private networks, follow the [original instructions](pilot/README.md#run-a-fresh-experiment) or [follow-up instructions](crossover/README.md#optional-fresh-experiment). Keep generated node credentials and raw logs local.
@@ -55,7 +60,8 @@ Rebuild [the demo data](tools/build_demo_data.py) from the payment archives, mat
 ```sh
 python3 tools/build_demo_data.py
 python3 tools/verify_demo.py
+python3 tools/build_capacity.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. Each view exports its own CSV.
+Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. Each view exports its own CSV.
