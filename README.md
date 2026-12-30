@@ -1,5 +1,15 @@
 # Do faster ledgers mean faster payments?
 
+[**Explore gateway diagnoses**](https://tuanminhpham.github.io/ledger-payment-bench/diagnosis/) · [Frozen design](https://github.com/tuanminhpham/ledger-payment-bench/blob/2b6975f297dae038afdb3ac5864cb992c65b1116/diag-test/design.md) · [Full analysis](diag-test/) · [Three-host runner](trace-sites/)
+
+**Which payment waited, and where?** On a private Stellar Core testbed, 64 new runs tested whether a gateway could identify both the delayed payment and the stage of an injected hold before the first receipt. A learned planner achieved 18.51% mean diagnostic recall versus 17.66% for a tuned clock, a gain of 0.845 percentage points (95% CI 0.439 to 1.251). The same AI choosing greedily scored 18.56%. We found evidence for the learned ranking and no incremental benefit from three-slot planning.
+
+**The recording format mattered more.** Each full-record method could retain 100 snapshots in 3,200 bytes. The reference planner used 58.05 ms median CPU per stream versus 7.63 ms for the clock. At a tighter 25 ms ceiling it recovered 8.01% versus 17.66%. A one-byte monitor inspecting *every* pair found all 11,707 target cases. Every planted hold exceeded its threshold. It cannot preserve dwell lengths or explain general ledger delays. These are replay measurements on real private Core streams, with all VMs in each job sharing a host.
+
+**Does the CPU comparison survive optimization?** Compiling all four main selectors preserved every decision. Median CPU fell to 6.77 ms with the learned planner and 6.37 ms with the clock. Both completed all 100 decisions within a 25 ms median allowance per stream. With each stream capped at what the compiled clock itself used, the planner scored 17.38% versus 17.66% for the clock. [Check the implementation and the equal-budget test](diag-test/#does-the-result-survive-a-tighter-cpu-limit).
+
+## Earlier study of selection at service time
+
 [**Explore service-time selection**](https://tuanminhpham.github.io/ledger-payment-bench/trace/) · [Study design](https://github.com/tuanminhpham/ledger-payment-bench/blob/c89b365fc2d1d31e92b9dbf6a93ebd96353c3a47/trace-test/design.md) · [Measured trials](trace-test/) · [Three-host runner](trace-sites/)
 
 **Which pair should a free trace worker choose?** A gateway can take only five queue snapshots a second. We compared nine online policies on 32 new schedules with 672,000 synthetic payments in 128 private Stellar Core runs. Each 30-second stream has ten seconds of warm-up. Each method has access to the same 100 opportunities per stream.

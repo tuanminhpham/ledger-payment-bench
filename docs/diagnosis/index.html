@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnosing payment delays · Ledger Payment Bench</title>
+<meta name="description" content="Compare strategies for tracing competing payment pairs in a controlled replay of private Stellar Core measurements.">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="stylesheet" href="../live/live.css">
+<link rel="stylesheet" href="diagnosis.css">
+<script defer src="data.js"></script>
+<script defer src="diagnosis.js"></script>
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<header><div class="wrap row">
+  <a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt="">Ledger Payment Bench</a>
+  <nav aria-label="Related experiments"><a href="../trace/">Trace scheduling</a><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/diag-test">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+  <div class="eyebrow"><i></i>Private network <span>/</span> Stellar Core 30 <span>/</span> Replay</div>
+  <h1>Where did the late payment wait?</h1>
+  <p>Many payment pairs can compete for one trace slot. We delayed individual payments at two gateway stages and replayed the records to see which tracing rules could identify the delay.</p>
+</div>
+<p id="error">Interactive results require JavaScript and complete measurement records. <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/diag-test">Read the study ↗</a></p>
+<div id="results" hidden>
+<section class="panel main" aria-labelledby="summary">
+  <div class="filters">
+    <div><label for="setting">Service</label><select id="setting">
+      <option value="both">Both schedules</option><option value="steady">5 slots/s</option><option value="variable">2 or 8 slots/s</option>
+    </select></div>
+    <div><label for="profile">Traffic</label><select id="profile">
+      <option value="both">Both patterns</option><option value="crest">Crest</option><option value="ramp">Ramp</option>
+    </select></div>
+    <div><label for="arm">Ledger target</label><select id="arm">
+      <option value="both">Both targets</option><option value="A">A · 5.0 seconds</option><option value="C">C · 4.5 seconds</option>
+    </select></div>
+    <div><label for="method">Selection rule</label><select id="method"></select></div>
+    <div><label for="other">Compare with</label><select id="other"></select></div>
+  </div>
+  <div class="layout">
+    <div class="plot">
+      <div class="row"><h2 id="summary">Correct diagnoses</h2><span id="scope" class="tag"></span></div>
+      <p class="note" id="population"></p>
+      <div id="bars"></div>
+      <div class="totals" id="totals"></div>
+      <p class="note" id="false-note"></p>
+    </div>
+    <aside aria-live="polite" aria-atomic="true">
+      <div class="label" id="contrast-label">Paired difference</div>
+      <p class="big"><strong id="gain"></strong> <span id="unit">pp</span></p>
+      <p id="range"></p><div id="axis" aria-hidden="true"></div>
+      <p id="wins" class="small"></p><p id="interpret" class="small"></p>
+      <button id="reset" class="textlink" type="button">Restore primary comparison</button>
+    </aside>
+  </div>
+  <p class="strip"><strong>Diagnostic recall</strong> <span id="definition"></span> <a href="#methods">Methods ↓</a></p>
+</section>
+<section class="panel padded" aria-labelledby="cost-title">
+  <div class="row"><h2 id="cost-title">What did each strategy cost?</h2><span id="cost-scope" class="tag">Common limits</span></div>
+  <div id="resources"></div>
+  <p class="note" id="cost-note"></p>
+  <p class="note" id="cap-note"></p>
+  <div class="screen" aria-labelledby="flag-title">
+    <div><span class="label">Flag recall</span><strong id="flag-rate"></strong><span id="flag-count"></span></div>
+    <div><h3 id="flag-title">What if only the stage label matters?</h3>
+      <p>A separate monitor checks every pair 250 ms after both payments arrive. It stores four threshold flags in one byte per pair and reports a diagnosis when exactly one flag is set. This requires continuous monitoring, bypasses the slot limit and discards timestamps and dwell lengths.</p>
+      <p id="flag-note"></p></div>
+  </div>
+  <p class="note" id="all-runs"><strong>In the Python reference across all 64 runs</strong>, the AI planner met the median limits, but the slowest individual slot across repeats took 13.34 ms, exceeding the 10 ms allowance. Counting only decisions completed within the first 25 ms of CPU time per run gave 8.01% recall for AI planner and 17.66% for Tuned clock. The flag screen made 5 early calls on 54,110 sham pairs and none on the 5,173 shams with one late payment. <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/diag-test/results.json">Full results ↗</a></p>
+  <div class="compiled">
+    <h3>How much does the implementation matter?</h3>
+    <p class="note">This post hoc check used compiled selectors on all 64 runs. All 76,800 trace records matched the Python reference, counting three repeats for each rule.</p>
+    <table aria-label="CPU time and diagnostic recall with compiled selectors across all 64 runs">
+      <thead><tr><th scope="col">Rule</th><th scope="col">Median CPU (ms)</th><th scope="col">Recall at 25 ms</th><th scope="col">Recall at clock allowance</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">AI planner</th><td>6.77</td><td>18.51%</td><td>17.38%</td></tr>
+        <tr><th scope="row">Greedy AI</th><td>6.69</td><td>18.56%</td><td>17.83%</td></tr>
+        <tr><th scope="row">Tuned clock</th><td>6.37</td><td>17.66%</td><td>17.66%</td></tr>
+        <tr><th scope="row">Clock planner</th><td>6.46</td><td>17.58%</td><td>17.22%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The last column sets each run’s CPU allowance to the tuned clock’s median time for that run. Only decisions completed by the cutoff count. Actual CPU use can differ. <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/diag-test/optimized.json">Timings ↗</a> · <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/diag-test/compare_cpu.py">Calculation ↗</a></p>
+  </div>
+</section>
+<section class="panel padded" aria-labelledby="job-title">
+  <div class="row"><h2 id="job-title">Explore individual jobs</h2>
+    <div class="seg" role="group" aria-label="Order jobs by"><button type="button" data-sort="seed" aria-pressed="true">Job ID</button><button type="button" data-sort="effect" aria-pressed="false">Difference</button></div>
+  </div>
+  <p class="text" id="job-summary"></p>
+  <div class="legend" id="job-legend"><span><i class="blue"></i><span id="legend-method"></span></span><span><i class="orange"></i><span id="legend-other"></span></span><span><i class="even"></i>Tied</span></div>
+  <div id="jobs" role="group" aria-label="Job differences. Use arrow keys to change jobs."></div>
+  <div class="detail">
+    <div class="row"><h3 id="job"></h3><a id="source" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/diag-test">Records ↗</a></div>
+    <p class="note" id="job-note"></p>
+    <div id="streams" aria-live="polite"></div>
+    <p class="note">Each column is one trace slot in replay order. A faster service period occupies more columns.</p>
+    <p class="note" id="bound"></p>
+    <div id="examples">
+      <div class="row"><h3>Follow one payment pair</h3>
+        <div class="seg" id="pair-mode" role="group" aria-label="Choose an example from a traffic pattern"></div>
+      </div>
+      <p class="text" id="pair-heading" aria-live="polite"></p>
+      <div id="pair-chart"></div>
+      <p class="note" id="pair-note"></p>
+    </div>
+  </div>
+</section>
+<section class="panel padded" id="tests" aria-labelledby="test-title">
+  <div class="row"><h2 id="test-title">What does planning add?</h2>
+    <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/diag-test">Test design ↗</a>
+  </div>
+  <p class="text">The Greedy AI comparison isolates the effect of planning. Clock planner keeps the same planning rule and changes the ranking score. Choose a strategy below to compare it with the AI planner across all 32 held-out jobs.</p>
+  <div id="contrasts"></div>
+  <p class="note" id="test-note"></p>
+</section>
+<section class="panel padded" id="methods" aria-labelledby="how">
+  <div class="row"><h2 id="how">How the experiment works</h2>
+    <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/diag-test">Methods and data ↗</a></div>
+  <details><summary>What was deliberately delayed?</summary><div id="stages"></div></details>
+  <details><summary>Which strategies compete for a slot?</summary><div id="policies"></div></details>
+  <details><summary>What do the percentages and intervals mean?</summary><div id="readout"></div></details>
+  <details><summary>What do the measurements establish?</summary><div id="limits"></div></details>
+</section>
+</div>
+</main>
+<footer class="wrap row"><a href="../">← All experiments</a><a href="../trace/">Trace scheduling</a><span>Ledger Payment Bench</span></footer>
+</body>
+</html>
