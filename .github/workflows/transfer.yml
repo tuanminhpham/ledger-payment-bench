@@ -1,0 +1,84 @@
+name: Reproduce paired payment measurements
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/transfer.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: Schedule ${{ matrix.seed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [5100, 5101, 5102, 5103]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the benchmark runtime
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python3" -m pip install -r crossover/requirements.txt
+          cd "$RUNNER_TEMP"
+          download_deb() {
+            curl --fail --silent --show-error --location --retry 3 --max-time 120 "$1" -o package.deb
+            echo "$2  package.deb" | sha256sum -c -
+            dpkg-deb --extract package.deb runtime
+          }
+          download_deb https://apt.stellar.org/pool/noble/s/st/stellar-core_30.0.0-3642.0e49751aa.noble_amd64.deb 2c1eb74aa1dcf1c4799feeb91cfaf3eb50667232308910165e6b7f8ddff19c30
+          llvm=https://apt.llvm.org/noble/pool/main/l/llvm-toolchain-20
+          version=20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb
+          download_deb "$llvm/libc++1_$version" eb2bf2fed85d3a2b36fb45f22f4a59d6c8070e7b269b07dc61faae430d25684e
+          download_deb "$llvm/libc++abi1_$version" d3da905720f8d5c56eef3685401ac13c5f1d29994932aedc055b6b8c293fd6ba
+          download_deb "$llvm/libunwind_$version" 34e9e5e995d46177ad91a7c508e2daabea719523a6d3dc630a9b8e5dabf0cb04
+          if ! dpkg-query -W libpq5 >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libpq5
+          fi
+          LD_LIBRARY_PATH="$RUNNER_TEMP/runtime/usr/lib/x86_64-linux-gnu" runtime/usr/bin/stellar-core version
+      - name: Measure on isolated loopback and verify execution records
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          cd transfer-test
+          mkdir -p tables
+          # Only network namespace setup requires privileges.
+          sudo unshare --net -- bash -eu -c '
+            ip link set lo up
+            exec setpriv --reuid="$SUDO_UID" --regid="$SUDO_GID" --init-groups --no-new-privs \
+              env -i PATH="$1/venv/bin:$1/runtime/usr/bin:/usr/bin:/bin" \
+              LD_LIBRARY_PATH="$1/runtime/usr/lib/x86_64-linux-gnu" HOME="$1" \
+              SEED="$2" PYTHONDONTWRITEBYTECODE=1 bash -euo pipefail
+          ' loopback "$RUNNER_TEMP" "$SEED" <<'MEASURE'
+          umask 077
+          bash launch.sh "$SEED" steady
+          bash launch.sh "$SEED" surge
+          python3 collect.py
+          python3 verify_xdr.py trials/*_*_? > tables/verified.jsonl
+          test "$(wc -l < tables/verified.jsonl)" -eq 4
+          test -s tables/attempts.csv.zip
+          test -s tables/runs.csv
+          sha256sum tables/{attempts.csv.zip,runs.csv,verified.jsonl}
+          MEASURE
+      - name: Save only sanitized measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measurements-${{ matrix.seed }}
+          path: |
+            transfer-test/tables/attempts.csv.zip
+            transfer-test/tables/runs.csv
+            transfer-test/tables/verified.jsonl
+          if-no-files-found: error
+          retention-days: 14
