@@ -31,7 +31,6 @@ jobs:
           test -c /dev/kvm
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-common qemu-system-data busybox-static cpio zstd kmod gcc libc6-dev acl iproute2 libpq5
-          if ! test -w /dev/kvm; then sudo setfacl -m u:$(id -u):rw /dev/kvm; fi
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python3" -m pip install -r crossover/requirements.txt
           cd "$RUNNER_TEMP"
@@ -63,6 +62,7 @@ jobs:
           set -euo pipefail
           cd live-test
           umask 077
+          if test -c /dev/kvm; then sudo setfacl -m u:$(id -u):rw /dev/kvm; fi
           sudo unshare --net -- bash -euc '
             VMROOT="$1/vms" bash vm/start.sh
             exec setpriv --reuid="$SUDO_UID" --regid="$SUDO_GID" --init-groups --no-new-privs \
@@ -71,5 +71,6 @@ jobs:
               VMROOT="$1/vms" SEED="$2" PYTHONDONTWRITEBYTECODE=1 bash -euo pipefail
           ' bridge "$RUNNER_TEMP" "$SEED" <<'MEASURE'
           umask 077
+          trap 'kill $(cat "$VMROOT"/{1,2}/qemu.pid) 2>/dev/null || true' EXIT
           python3 -u distributed.py
           MEASURE

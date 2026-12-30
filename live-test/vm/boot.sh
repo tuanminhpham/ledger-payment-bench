@@ -1,12 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-[[ $EUID != 0 && -w /dev/kvm && -r /dev/kvm ]]
+[[ $EUID != 0 ]]
 cd "$VMROOT"
-for n in 1 2; do
+accel=tcg
+if [[ -w /dev/kvm && -r /dev/kvm ]] &&
+python3 - <<'KVM_CHECK'
+import fcntl, os
+with open("/dev/kvm", "r+b", buffering=0) as fd:
+    version = fcntl.ioctl(fd, 0xAE00, 0)
+    print(f"KVM API {version} accessible as regular user", flush=True)
+    if version != 12:
+        raise RuntimeError("Unsupported KVM API")
+KVM_CHECK
+then
+  accel=kvm
+fi
+boot() {
+  local n=$1
+  local -a machine=(-machine pc -accel tcg,thread=multi -cpu max -smp 2)
+  if [[ "$accel" == kvm ]]; then machine=(-machine pc,accel=kvm -cpu host -smp 1); fi
   qemu-system-x86_64 \
     -name "validator-$n" -nodefaults -no-user-config \
-    -machine pc,accel=kvm -cpu host -smp 1 -m 1536 \
+    "${machine[@]}" -m 1536 \
     -display none -monitor none -serial "file:$VMROOT/$n/console.log" \
     -rtc base=utc,clock=host -no-reboot \
     -netdev "tap,id=net$n,ifname=tap$n,script=no,downscript=no" \
@@ -16,5 +32,12 @@ for n in 1 2; do
     -kernel "$VMROOT/vmlinuz" -initrd "$VMROOT/initramfs.gz" \
     -append "console=ttyS0 rdinit=/init panic=1 net.ifnames=0 quiet SLOT=$n" \
     -pidfile "$VMROOT/$n/qemu.pid" -daemonize
-done
+}
+if [[ "$accel" == kvm ]] && ! boot 1; then
+  echo "KVM launch failed. Trying QEMU software emulation."
+  accel=tcg
+fi
+if [[ "$accel" == tcg ]]; then boot 1; fi
+boot 2
+echo "$accel" | tee ACCEL
 python3 check.py

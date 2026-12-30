@@ -5,6 +5,7 @@ export PATH=/bin HOME=/work LD_LIBRARY_PATH=/opt/lib TZ=UTC
 /bin/busybox mount -t proc proc /proc
 /bin/busybox --install -s /bin
 mount -t devtmpfs devtmpfs /dev
+exec </dev/console >/dev/console 2>&1
 mount -t sysfs sysfs /sys
 mount -t tmpfs tmpfs /tmp
 chmod 1777 /tmp

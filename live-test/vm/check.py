@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 def check(slot):
     share = Path(str(slot))
-    end = time.monotonic() + 60
+    end = time.monotonic() + 90
 
     def wait(key):
         p = share / key
