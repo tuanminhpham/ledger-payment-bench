@@ -1,0 +1,46 @@
+{
+  "slots": 4480,
+  "events": 2916,
+  "models": {
+    "grid": {
+      "recall": 0.612165622,
+      "expected_captured": 1686.626338,
+      "precision": 0.376479093,
+      "gain": 0.0,
+      "descriptive_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "codes": {
+      "recall": 0.558453306,
+      "expected_captured": 1568.401329,
+      "precision": 0.350089582,
+      "gain": -0.053712316,
+      "descriptive_interval": [
+        -0.11010525,
+        0.002680617
+      ]
+    },
+    "raw": {
+      "recall": 0.598167411,
+      "expected_captured": 1692.414714,
+      "precision": 0.377771142,
+      "gain": -0.013998211,
+      "descriptive_interval": [
+        -0.077202356,
+        0.049205933
+      ]
+    },
+    "boost": {
+      "recall": 0.645724577,
+      "expected_captured": 1802.358333,
+      "precision": 0.402312128,
+      "gain": 0.033558955,
+      "descriptive_interval": [
+        0.005015489,
+        0.062102421
+      ]
+    }
+  }
+}

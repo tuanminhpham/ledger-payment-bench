@@ -50,3 +50,18 @@ python3 tools/build_transfer.py
 ```
 
 For a live repeat use the [workflow](../.github/workflows/transfer.yml) on a suitable Ubuntu host. It runs [prepare.py](prepare.py) in a fresh checkout to copy the fixed live driver and change only the accepted seed list. Eight new seeds (5200 to 5207) were used once each. Each job ran A and C in parallel for steady traffic, followed by A and C for surge traffic. As in the earlier check, raw node files, logs and credentials stay private.
+
+## What changed when we matched inputs?
+
+We ran this exploratory analysis after reading the ranking results. It reuses the same 32 runs. It is separate from the original decision rule. Run `python3 alert-test/ablation.py` to verify the [per-run recall](tables/ablation.csv) and [pooled counts](tables/ablation.json) from the payment records. The fits use the original 24 training runs and fixed tree settings.
+
+| Scores used for the top tenth | Mean recall | Expected true alerts | Pooled precision |
+| --- | ---: | ---: | ---: |
+| Smoothed table | 61.22% | 1,686.63 | 37.65% |
+| Trees on the same arm, phase and pressure bins | 55.85% | 1,568.40 | 35.01% |
+| Trees on the interval, phase and pressure before binning | 59.82% | 1,692.41 | 37.78% |
+| Trees on all 15 inputs | 64.57% | 1,802.36 | 40.23% |
+
+The full model also uses information about earlier dispatches, frame timing and outstanding work. Its logistic comparator used the same 15 inputs and had 49.93% mean recall. The gain over the table disappeared when we restricted the trees to the table inputs. This supports testing the combination of features and model. We cannot attribute the gain to the algorithm alone.
+
+There were 2,916 events among 44,800 scored pairs. We allowed 4,480 reviews in total. At a tied cutoff each tied item gets the same fractional chance of selection. The full scores yield about 116 more expected true alerts than the table across the same slots. Mean recall weights the four runs within each job equally and then averages jobs. Pooled precision divides expected true alerts by total review slots, so the order can differ. No operator acted on these alerts.

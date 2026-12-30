@@ -254,6 +254,8 @@
         <div class="alert-guide">
           <p><strong>Why test recall?</strong> We chose this question after seeing the first four hosted results. Eight fresh jobs test how many pairs with exactly one late payment we can find by inspecting 10% of pairs. Earlier Brier tests keep their original criteria.</p>
           <p>All scores shown here use the original models fitted to 24 runs. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/alert-test">follow-up analysis ↗</a> also tests a 40-run refit.</p>
+          <p><strong>All eight jobs combined.</strong> The full model found about 116 extra true cases in 4,480 review slots, allowing for ties. Pooled precision was 40.23% versus 37.65% for the table.</p>
+          <p><a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/alert-test#what-changed-when-we-matched-inputs">Exploratory input check ↗</a> Trees using only the same bins as the table reached 55.85% recall. The full model needs richer timing information to show the observed advantage.</p>
         </div>
       </div>
       <div id="transfer-brier-label" hidden><h2>How accurate were the probabilities?</h2><p>These secondary scores measure probability errors. The alert test above measures how well the same predictions rank pairs.</p></div>

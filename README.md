@@ -4,7 +4,7 @@
 
 **More payments on time does not guarantee that two payments arrive together.** At a matched nominal rate, shorter ledger targets improved individual five-second success in 40 of 40 paired workload comparisons. In 25 of 40, fewer pairs were both late while more had exactly one payment late. These comparisons come from 20 schedules with two workloads each. They share a single implementation and use loopback networks.
 
-**Probability accuracy and alert ranking gave different answers.** Boosted trees did not consistently outperform simpler tables in the [first transfer test](transfer-test/FINDINGS.md). We then tested a frozen top-decile ranking on eight new hosted schedules. Mean recall was **64.57%** versus **61.22%** for the strongest reference. It passed the [separate ranking criterion](alert-test/). The ranking is retrospective.
+**Probability accuracy and alert ranking gave different answers.** Boosted trees did not consistently outperform simpler tables in the [first transfer test](transfer-test/FINDINGS.md). We then tested a frozen top-decile ranking on eight new hosted schedules. Mean recall was **64.57%** versus **61.22%** for the strongest reference. It passed the [separate ranking criterion](alert-test/). The ranking is retrospective. An [input comparison](alert-test/#what-changed-when-we-matched-inputs) found that restricted trees lost their edge over the table. The full model identified about 116 additional true cases at the same 4,480 review slots, in expectation over ties.
 
 All 80 new runs used four validators, two submitters and one observer. We verified 336,000 new payments against Stellar Core observer records. The [public ledger sample](transfer-test/tables/context.csv) provides separate timing context. It contains no client submission times.
 
@@ -79,6 +79,7 @@ python3 -m pip install -r transfer-test/requirements.txt
 python3 transfer-test/predict.py
 python3 transfer-test/aggregate.py
 python3 alert-test/evaluate.py
+python3 alert-test/ablation.py
 ```
 
 ## Run the demo locally
