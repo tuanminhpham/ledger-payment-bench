@@ -85,7 +85,8 @@ class Network(TestNet):
         def validators_ready():
             try:
                 return all('ledger' in self.info(i) for i in range(4))
-            except requests.RequestException:
+            except (requests.RequestException, KeyError, json.JSONDecodeError):
+                # Core may expose the /info endpoint before the database is ready.
                 return False
         until(validators_ready, 30)
         print("Validator RPCs on two VMs ready",flush=True)
