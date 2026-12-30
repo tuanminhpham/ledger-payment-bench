@@ -24,6 +24,7 @@ def stream(seed, mode, arm, attempts, decisions):
     rolling = {k: deque() for k in METHODS}
     tally = {k: Counter() for k in METHODS}
     events, exposure = Counter(), Counter()
+    swaps = {k: Counter() for k in ("pace","pulse","timing","recent")}
     for d in decisions:
         i = d["index"]
         x, y = attempts[i - 1:i + 1]
@@ -36,6 +37,12 @@ def stream(seed, mode, arm, attempts, decisions):
         t = d["end"]
         events[scale] += event
         exposure[scale] += 1
+        # Separate displaced reviews from additional timely detections.
+        for k, rec in swaps.items():
+            selected, other = d["alerts"]["burst"], d["alerts"][k]
+            which = "both" if selected and other else ("new" if selected else ("old" if other else "neither"))
+            rec[which] += 1
+            rec[which+"_hit"] += event and t < receipt
         for method, alert in d["alerts"].items():
             if not alert:
                 continue
@@ -55,7 +62,12 @@ def stream(seed, mode, arm, attempts, decisions):
         check(counter["alerts"]*10 == len(decisions) and
               counter["start"] <= sum(counter[i] for i in events) <= sum(events.values()),
               "queue or volume mismatch")
-    return dict(seed=seed, mode=mode, arm=arm, events=events, exposure=exposure, methods=tally)
+    for k, rec in swaps.items():
+        check(rec["new"] == rec["old"],"one-sided volume change")
+        for m, label in [("burst","new"), (k,"old")]:
+            check(rec["both_hit"]+rec[label+"_hit"] == sum(tally[m][r] for r in events), "hit swap")
+    return dict(seed=seed, mode=mode, arm=arm, events=events, exposure=exposure, methods=tally,
+                overlaps=swaps)
 
 
 def group(streams, metric):
@@ -100,7 +112,9 @@ def analyze():
                 check(sum(tally[key] for key in row["events"]) ==
                       main[k]["methods"][name]["tp_before"], "hits")
             rows.append(row)
-    return dict(peak_per_second={k:max(row["methods"][k]["peak"] for row in rows)
+    paired = {k:sum((r["overlaps"][k] for r in rows if r["mode"] in SURGES),Counter())
+              for k in rows[0]["overlaps"]}
+    return dict(overlaps=paired, peak_per_second={k:max(row["methods"][k]["peak"] for row in rows)
                                  for k in METHODS},
                 groups={name:group(rows,name) for name in ("high","low","start")}, runs=rows)
 
