@@ -1,0 +1,18 @@
+# Runtime output can contain ephemeral node keys.
+/raw/
+/runs/
+/heavy/
+/isolated/
+/replay/
+/live/
+*.cfg
+*.db
+*.db-*
+*.log
+*.out
+*.xdr
+*.pyc
+__pycache__/
+.venv/
+payments.csv
+diagnostic_payments.csv

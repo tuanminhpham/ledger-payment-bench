@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do faster ledgers mean faster payments? · Ledger Payment Bench</title>
+<meta name="description" content="Explore measured payment confirmation times from a seven-node Stellar Core pilot. Compare two ledger targets, set a deadline and inspect individual trials.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#explore">Skip to results</a>
+<header><div class="wrap nav">
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="32" height="32">Ledger Payment Bench</a>
+  <nav><a href="#method">Method</a><a href="https://github.com/tuanminhpham/ledger-payment-bench" class="repo"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.56v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.97.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.27-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.16 1.18a11.19 11.19 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.24 2.75.12 3.04a4.42 4.42 0 0 1 1.18 3.08c0 4.42-2.69 5.39-5.26 5.68.42.36.79 1.06.79 2.14v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub</a></nav>
+</div></header>
+<main class="wrap" id="explore">
+  <div class="intro">
+    <div class="kicker"><i></i> ANET Lab <span>/</span> Stellar Core 30.0.0 <span>/</span> Seven-node pilot</div>
+    <h1>Do faster ledgers mean faster payments?</h1>
+    <p>Compare two ledger targets using recorded payments. Move the deadline to see how many arrived on time.</p>
+  </div>
+  <noscript>Enable JavaScript to explore the measurements, or read the <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">pilot tables</a>.</noscript>
+  <section class="interactive" aria-label="Payment timing explorer">
+    <div class="filters">
+      <div class="field"><label for="load">Experiment</label>
+        <select id="load"><option value="190">190 payments/s</option><option value="10">10 payments/s</option><option value="diag">190/s · separate decoder</option></select>
+      </div>
+      <div class="field"><span id="pathlabel">Delay pattern</span>
+        <div class="seg" role="group" aria-labelledby="pathlabel">
+          <button data-path="both" aria-pressed="true">Both</button><button data-path="burst" aria-pressed="false">Bursty</button><button data-path="shuffle" aria-pressed="false">Shuffled</button>
+        </div>
+      </div>
+      <div class="field"><label for="pair">Paired trial</label><select id="pair" aria-label="Paired trial"></select></div>
+      <button class="plain" id="reset"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Reset</button>
+    </div>
+    <div class="board">
+      <section class="plot">
+        <div class="plothead"><h2>On-time payments</h2><div class="legend"><span><i class="blue"></i>4.5 s target</span><span><i class="orange"></i>5.0 s target</span></div></div>
+        <div id="chart"><svg id="lines" aria-labelledby="charttitle chartdesc" role="img"></svg></div>
+        <div class="slide">
+          <label for="deadline">Payment deadline</label>
+          <output id="limit" for="deadline">5.00 s</output>
+          <div class="slider"><span>1 s</span><input id="deadline" type="range" min="1000" max="8000" step="50" value="5000" aria-describedby="hint"><span>8 s</span></div>
+        </div>
+        <span id="hint" class="sr">Use the arrow keys for 0.05 second steps. You can also select a time on the chart.</span>
+      </section>
+      <aside aria-live="polite" aria-atomic="true">
+        <div class="eyebrow" id="compared">Change at 5.00 s</div>
+        <div class="delta"><strong id="gain">+11.85</strong> <abbr title="percentage points">pp</abbr></div>
+        <p id="meaning"></p>
+        <div id="bars"></div>
+        <div class="sample" id="sample"></div>
+      </aside>
+    </div>
+    <div id="context" class="context"></div>
+  </section>
+  <section class="trials block" aria-labelledby="compareTitle">
+    <div class="head"><h2 id="compareTitle">Did both paths benefit equally?</h2><button class="plain" id="csv"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export CSV</button></div>
+    <p id="finding"></p>
+    <div class="tablewrap"><table><caption class="sr" id="caption"></caption><thead><tr><th scope="col">Trial</th><th scope="col">Bursty gain</th><th scope="col">Shuffled gain</th><th scope="col">Gap</th><th scope="col" class="viz">Bursty minus shuffled</th></tr></thead><tbody id="pertrial"></tbody></table></div>
+    <p class="foot">Gain is the on-time rate at the 4.5 s target minus the rate at 5.0 s, in percentage points (pp). A negative gap means the bursty path gained less. We calculate differences before rounding.</p>
+  </section>
+  <section class="block" id="method"><div class="head"><h2>How the pilot worked</h2><a class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">Data &amp; code ↗</a></div>
+    <div class="details">
+      <details open><summary>What counted as on time?</summary><p>Each payment had one classic operation. A nonvoting observer had to receive the complete ledger record by the selected deadline. We then matched the transaction hash and verified execution. The clock starts at actual client submission. The denominator includes all attempts, including late ones. The measurement ends before any wallet notification.</p></details>
+      <details><summary>How did the two paths differ?</summary><p>In each private seven-node network, two submission nodes sent equal traffic to the same validator. A relay imposed 20 or 120 ms in each direction in 100 ms bins. One path grouped the longer delays into bursts. The other shuffled the same bins. The actual delays can differ because messages queue in order. We swapped the paths across trials.</p></details>
+      <details><summary>What was measured?</summary><p>Each pair compared separate networks on one machine with four validators, two submission nodes and one observer each. Both used the same planned 45-second workload, 1,000 classic operations per ledger and Stellar Core’s local timing override. Four pairs at each load produced 72,000 main measurements. Two extra pairs at 190 payments/s moved metadata decoding into a separate process for 34,200 more measurements. Select the separate decoder to inspect these on their own.</p></details>
+      <details><summary>How far do the results generalize?</summary><p>The nine-second burst cycle can align with two 4.5-second ledgers. The two targets also differ in forwarding allowance and nominal capacity per second. Processes shared a host, and planned and actual send times differed under load. Many payments share a ledger. Treat each pair as a short local trial. These data cannot establish a cause or predict public network performance.</p></details>
+    </div>
+  </section>
+  <footer><span>ANET Lab · PTIT, Vietnam</span><a href="https://github.com/tuanminhpham/ledger-payment-bench#reproduce-the-results">Reproduce the results ↗</a></footer>
+</main>
+</html>
