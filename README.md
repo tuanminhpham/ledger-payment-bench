@@ -1,8 +1,18 @@
 # Do faster ledgers mean faster payments?
 
+[Explore workload transfer](https://tuanminhpham.github.io/ledger-payment-bench/#transfer) · [Check alert ranking](https://tuanminhpham.github.io/ledger-payment-bench/#alerts) · [Protocol and data](transfer-test/) · [Reproduction](#reproduce-the-results)
+
+**More payments on time does not guarantee that two payments arrive together.** At a matched nominal rate, shorter ledger targets improved individual five-second success in 40 of 40 paired workload comparisons. In 25 of 40, fewer pairs were both late while more had exactly one payment late. These comparisons come from 20 schedules with two workloads each. They share a single implementation and use loopback networks.
+
+**Probability accuracy and alert ranking gave different answers.** Boosted trees did not consistently outperform simpler tables in the [first transfer test](transfer-test/FINDINGS.md). We then tested a frozen top-decile ranking on eight new hosted schedules. Mean recall was **64.57%** versus **61.22%** for the strongest reference. It passed the [separate ranking criterion](alert-test/). The ranking is retrospective.
+
+All 80 new runs used four validators, two submitters and one observer. We verified 336,000 new payments against Stellar Core observer records. The [public ledger sample](transfer-test/tables/context.csv) provides separate timing context. It contains no client submission times.
+
+## Earlier measurements
+
 [Separate entry validators](https://tuanminhpham.github.io/ledger-payment-bench/#ingress) · [Compare matched capacity](https://tuanminhpham.github.io/ledger-payment-bench/#capacity) · [Explore payment deadlines](https://tuanminhpham.github.io/ledger-payment-bench/) · [Compare ledger order](https://tuanminhpham.github.io/ledger-payment-bench/#order) · [Get the follow-up data](crossover/tables/) · [Reproduce the results](#reproduce-the-results)
 
-**Two paths, two entry validators.** In the [latest 16 runs](ingress-test/FINDINGS.md), shortening the target at equal nominal capacity changed the split rate by **+1.54 pp** with contrasting delay traces and **+1.38 pp** with identical assigned delays. The difference was **+0.17 pp**. The exploratory 95% interval was −5.16 to +5.49 pp. Each estimate uses four paired schedules. We calculated differences before rounding.
+**Two paths, two entry validators.** In [16 controlled runs](ingress-test/FINDINGS.md), shortening the target at equal nominal capacity changed the split rate by **+1.54 pp** with contrasting delay traces and **+1.38 pp** with identical assigned delays. The difference was **+0.17 pp**. The exploratory 95% interval was −5.16 to +5.49 pp. Each estimate uses four paired schedules. We calculated differences before rounding.
 
 The [offline forecasting check](ingress-test/FINDINGS.md#can-earlier-measurements-predict-later-deadline-outcomes) uses the same measurements. The average from earlier runs had the lowest mean absolute error (1.75 pp). Paired history gave 3.22 pp and estimates by second gave 4.63 pp.
 
@@ -41,7 +51,7 @@ Across four schedule means, the exploratory 95% t interval was **−1.81 to +2.0
 
 ## What the measurements cover
 
-The repository contains 402,600 distinct attempts across 64 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
+The repository contains 738,600 distinct attempts across 144 runs. The [transfer test](transfer-test/) adds 201,600 in 48 runs and the [alert check](alert-test/) another 134,400 in 32 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
 
 Payments sharing a ledger are dependent. Four networks ran concurrently on one host in each follow-up schedule. Dispatch lag varied. The periodic baseline was recorded separately, and keeping a cap of 1,000 operations per ledger changes nominal capacity per second when the target changes. These measurements cannot isolate a single cause or predict public-network performance.
 
@@ -55,9 +65,21 @@ python3 pilot/reproduce.py
 python3 rate-test/reproduce.py
 python3 ingress-test/reproduce.py
 python3 ingress-test/forecast.py
+python3 transfer-test/reproduce.py
+python3 transfer-test/context.py
+python3 alert-test/verify.py
 ```
 
 The checks verify file integrity, reconcile successful transactions with the recorded execution audits and recompute the reported statistics. To run new private networks, follow the [original instructions](pilot/README.md#run-a-fresh-experiment) or [follow-up instructions](crossover/README.md#optional-fresh-experiment). Keep generated node credentials and raw logs local.
+
+To reproduce the model fits and score tables in a Python 3.12 environment, run the following. The two forecast tasks use different information and units. See the [model plan](transfer-test/model-plan.md) and [aggregate check](transfer-test/aggregate-plan.md).
+
+```sh
+python3 -m pip install -r transfer-test/requirements.txt
+python3 transfer-test/predict.py
+python3 transfer-test/aggregate.py
+python3 alert-test/evaluate.py
+```
 
 ## Run the demo locally
 
@@ -68,7 +90,8 @@ python3 tools/build_demo_data.py
 python3 tools/verify_demo.py
 python3 tools/build_capacity.py
 python3 tools/build_ingress.py
+python3 tools/build_transfer.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. In **Entry validators**, compare distinct or identical delay assignments and inspect the forecast errors. Each view exports its own CSV.
+Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. In **Entry validators**, compare distinct or identical delay assignments and inspect the forecast errors. In **Model transfer**, choose a test series and workload, compare the five models or inspect how a fixed review queue performs. Each view exports its own CSV.

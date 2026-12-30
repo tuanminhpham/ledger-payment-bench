@@ -4,18 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Do faster ledgers mean faster payments? · Ledger Payment Bench</title>
-<meta name="description" content="Compare 4.5 s and 5.0 s ledger targets on seven-node Stellar Core networks. Explore payment deadlines, send order, matched capacity and separate entry validators.">
+<meta name="description" content="Compare 4.5 s and 5.0 s ledger targets on seven-node Stellar Core networks. Explore payment deadlines, send order, matched capacity, entry validators and predictive accuracy.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=2">
 <link rel="stylesheet" href="capacity.css?v=3">
 <link rel="stylesheet" href="ingress.css?v=4">
+<link rel="stylesheet" href="transfer.css?v=6">
 <script defer src="data.js?v=2"></script>
 <script defer src="app.js?v=2"></script>
 <script defer src="capacity-data.js?v=3"></script>
 <script defer src="capacity.js?v=3"></script>
 <script defer src="ingress-data.js?v=4"></script>
 <script defer src="ingress.js?v=4"></script>
-<script defer src="order.js?v=4"></script>
+<script defer src="transfer-data.js?v=6"></script>
+<script defer src="transfer.js?v=6"></script>
+<script defer src="order.js?v=6"></script>
 </head>
 <body>
 <a class="skip" href="#explore">Skip to results</a>
@@ -35,6 +38,7 @@
     <a href="#order" id="order-tab" aria-controls="order-view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15m-4-4 4 4-4 4M18 14H3m4 4-4-4 4-4"/></svg>Ledger order</a>
     <a href="#capacity" id="capacity-tab" aria-controls="capacity-view" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16h16M4 12V8m6 4V3m6 9V6" stroke-width="2"/></svg>Capacity</a>
     <a href="#ingress" id="ingress-tab" aria-controls="ingress-view" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="4" r="2"/><circle cx="16" cy="4" r="2"/><path d="M4 6v4l6 3 6-3V6m-6 7v5"/></svg>Entry validators</a>
+    <a href="#transfer" id="transfer-tab" aria-controls="transfer-view" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16h16M5 13l4-5 3 2 5-7"/><circle cx="9" cy="8" r="1.5"/><circle cx="12" cy="10" r="1.5"/></svg>Model transfer</a>
   </nav>
   <div id="timing-view">
   <section class="interactive" aria-label="Payment timing explorer">
@@ -232,12 +236,105 @@
       <p class="foot">This is an offline comparison. Uncertainty reflects four local schedules. Read the <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/ingress-test/forecast-plan.txt">analysis plan</a> and <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/ingress-test">methods</a>.</p>
     </section>
   </div>
+  <div id="transfer-view" hidden>
+    <section class="interactive" aria-labelledby="transfer-title">
+      <div class="transfer-head">
+        <div class="head"><h2 id="transfer-title">Can a deadline forecast transfer to new traffic?</h2>
+          <a class="plain" id="transfer-alert-link" href="#alerts" hidden>Explore alert ranking →</a>
+        </div>
+        <p id="transfer-training">We trained five models on 24 earlier runs at 190 payments/s. The tests below use fresh schedules with steady or fluctuating traffic. All models forecast the same test pairs.</p>
+        <div class="transfer-filters">
+          <div class="field" id="transfer-host" hidden><label for="transfer-group">Test series</label><select id="transfer-group"></select></div>
+          <div class="field"><label for="transfer-mode">Traffic</label><select id="transfer-mode"></select></div>
+          <div class="field"><label for="transfer-schedule">Schedule</label><select id="transfer-schedule"></select></div>
+          <button type="button" class="plain" id="transfer-csv">Export CSV</button>
+        </div>
+      </div>
+      <div id="transfer-alerts" hidden>
+        <div class="alert-guide">
+          <p><strong>Why test recall?</strong> We chose this question after seeing the first four hosted results. Eight fresh jobs test how many pairs with exactly one late payment we can find by inspecting 10% of pairs. Earlier Brier tests keep their original criteria.</p>
+          <p>All scores shown here use the original models fitted to 24 runs. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/alert-test">follow-up analysis ↗</a> also tests a 40-run refit.</p>
+        </div>
+      </div>
+      <div id="transfer-brier-label" hidden><h2>How accurate were the probabilities?</h2><p>These secondary scores measure probability errors. The alert test above measures how well the same predictions rank pairs.</p></div>
+      <div class="board">
+        <section class="transfer-plot">
+          <div class="seg transfer-switch" role="group" aria-label="Outcome to predict">
+            <button type="button" data-transfer-metric="pair" aria-pressed="true">One on time</button>
+            <button type="button" data-transfer-metric="payment" aria-pressed="false">Late payment</button>
+          </div>
+          <p id="transfer-target"></p>
+          <div class="transfer-key"><span>Model</span><span>Brier score ↓</span></div>
+          <div id="transfer-bars"></div>
+          <p id="transfer-sample"></p>
+        </section>
+        <aside aria-live="polite" aria-atomic="true">
+          <div class="eyebrow">Phase × load minus boosted trees</div>
+          <div class="delta"><strong id="transfer-gap"></strong></div>
+          <p id="transfer-verdict"></p>
+          <p id="transfer-interval"></p>
+          <div class="transfer-baseline">
+            <div class="eyebrow">Lowest baseline score</div>
+            <p id="transfer-best"></p>
+            <p id="transfer-best-gap"></p>
+          </div>
+        </aside>
+      </div>
+      <div class="context"><strong>Lower is better.</strong> The Brier score averages squared errors between predicted probabilities and observed outcomes. A perfect forecast scores zero. Bars share a zero origin and rescale with the selection. The comparison with phase × load was set in advance. The lowest baseline is identified after scoring and can change across selections.</div>
+    </section>
+    <section class="block" id="transfer-decision-block" aria-labelledby="transfer-rule">
+      <div class="head"><h2 id="transfer-rule">Did boosted trees pass the primary test?</h2><span id="transfer-rule-series" class="eyebrow"></span></div>
+      <p id="transfer-decision"></p>
+      <p class="foot" id="transfer-criterion">This check always covers all schedules and both traffic patterns in the selected series. For the primary outcome of exactly one payment on time, boosted trees must beat all four baselines under each traffic pattern. Each combined 95% interval for the reduction in Brier score must also lie above zero.</p>
+      <div class="details">
+        <details id="transfer-comparisons"><summary>See the four comparisons</summary>
+          <p id="transfer-basis">Positive values favor boosted trees. The interval uses paired differences averaged across both traffic patterns and both arms within each schedule.</p>
+          <div class="tablewrap"><table><caption class="sr" id="transfer-evidence-title">Baseline minus boosted Brier scores for the primary outcome</caption>
+            <thead><tr><th scope="col">Baseline</th><th scope="col">Steady</th><th scope="col">Surge</th><th scope="col">Combined 95% interval</th></tr></thead>
+            <tbody id="transfer-evidence"></tbody>
+          </table></div>
+        </details>
+      </div>
+    </section>
+    <section class="block" id="transfer-breakdown" aria-labelledby="transfer-schedules">
+      <div class="head"><h2 id="transfer-schedules">Does the difference hold across schedules?</h2><button type="button" class="plain" id="transfer-reset">All schedules</button></div>
+      <p id="transfer-by-seed"></p>
+      <div id="transfer-strip" role="group" aria-label="Choose a schedule"></div>
+      <p class="foot">Each marker compares boosted trees with the phase × load baseline. A positive gap favors boosted trees. Select a schedule for its scores and payment outcomes. The full series gives each schedule equal weight.</p>
+    </section>
+    <section class="block" id="transfer-capture" aria-labelledby="capture-title" hidden>
+      <div class="head"><h2 id="capture-title">Can checking 10% of pairs find uneven outcomes?</h2><span class="eyebrow">Retrospective ranking</span></div>
+      <p>Within each run we ranked scored pairs by the predicted probability that exactly one payment would be late. Each bar shows the fraction of those events captured by inspecting the top 10% of pairs. Higher is better.</p>
+      <div id="capture-bars"></div>
+      <p class="foot" id="capture-note"></p>
+    </section>
+    <section class="block" id="transfer-payments" aria-labelledby="transfer-measured">
+      <div class="head"><h2 id="transfer-measured">What happened to the payments?</h2></div>
+      <p id="transfer-pairing"></p>
+      <div class="tablewrap">
+        <table><caption class="sr">Observed rates and paired changes for the selected series, traffic and schedules</caption>
+        <thead><tr><th scope="col">Outcome</th><th scope="col">A · 5.0 s</th><th scope="col">C · 4.5 s</th><th scope="col">C − A<br>(pp)</th><th scope="col" class="transfer-ci">95% interval<br>(pp)</th></tr></thead>
+        <tbody id="transfer-rows"></tbody></table>
+      </div>
+      <p id="transfer-tradeoff"></p>
+      <p class="foot" id="transfer-uncertainty"></p>
+    </section>
+    <section class="block" aria-labelledby="transfer-method">
+      <div class="head"><h2 id="transfer-method">How the test works</h2><a class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/transfer-test">Data &amp; code ↗</a></div>
+      <p id="transfer-design"></p>
+      <p><strong>Public ledger timing.</strong> We sampled <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/transfer-test/tables/context.csv">1,200 public ledger headers</a> through Horizon in six windows. Within windows, the median interval was 5,000 ms and the 95th percentile was 5,003 ms. Headers provide a timing reference but cannot confirm whether clients met payment deadlines.</p>
+      <p><strong>Prediction time.</strong> Each pair is scored at the second send. Forecast scoring excludes the first ten planned seconds of each run. The primary target is a pair with exactly one on-time payment. Individual misses are a separate, secondary outcome. Observers use only earlier payment records received more than 100 ms before the prediction. We did not measure live processing speed. The two outcomes differ from the earlier <a href="#ingress">short-window forecast</a>, which estimated one aggregate rate per run.</p>
+      <p><strong>What each model knows.</strong> The mean uses the historical event rate for the same ledger setting. The phase table also considers how far the next ledger may be from closing. Phase × load splits those bins by outstanding payments relative to the cap. Logistic regression and boosted trees use the same dispatch and timing features.</p>
+      <p><strong>Reading the intervals.</strong> Descriptive 95% t intervals use differences across schedules. They treat the matched runs within each schedule as one observation. An interval spanning zero leaves the direction uncertain. Shared resources and limited schedules restrict what can be inferred about other systems.</p>
+      <p class="foot" id="transfer-download-note"></p>
+    </section>
+  </div>
   <section class="block" id="method"><div class="head"><h2>How the pilot worked</h2><a id="method-source" class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">Data &amp; code ↗</a></div>
     <div class="details">
       <details open><summary>What counted as on time?</summary><p>Each payment had one classic operation. A nonvoting observer had to receive the complete ledger record by the selected deadline. We then matched the transaction hash and verified execution. The clock starts at actual client submission unless you select planned send in the capacity or entry validator experiment. The denominator includes all attempts, including late ones. The measurement ends before any wallet notification.</p></details>
-      <details><summary>How did the two paths differ?</summary><p>Two submission nodes sent equal traffic through relays. They shared an entry validator in the first three views and used different entry validators in the fourth. A relay imposed 20 or 120 ms in each direction in 100 ms bins. One path grouped the longer delays into bursts. The other shuffled the same bins, except in the identical-delay runs. Messages queue in order, so actual delays can differ.</p></details>
-      <details><summary>Which runs can I compare?</summary><p>Each private network had four validators, two submitters and one observer. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">periodic experiment</a> used 72,000 payments at 10 and 190 payments/s. A separate decoder check added 34,200. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">follow-up</a> reused the four high-load schedules with five irregular bursts per schedule. It crossed two targets and two send orders, giving 16 runs and 136,800 payments. Those runs lasted 45 seconds with 1,000 classic operations per ledger and a local timing override. The ledger order view reuses 68,400 periodic and 136,800 irregular payments from the deadline view. The capacity and entry validator experiments used fresh 30-second runs with 68,400 and 91,200 payments respectively.</p></details>
-      <details><summary>How far do the results generalize?</summary><p>A nine-second cycle could align with two 4.5-second ledgers. The irregular runs used both send orders, but the periodic comparison was recorded separately. Holding the batch size fixed changes forwarding allowance and nominal capacity per second when the target changes. Processes shared a host, and planned and actual send times differed under load. Many payments share a ledger. The four schedules provide limited independent evidence. These data cannot establish a cause or predict public network performance.</p></details>
+      <details><summary>How did the two paths differ?</summary><p>In the first four views, two submission nodes sent equal traffic through relays. They shared an entry validator in the first three views and used different entry validators in the fourth. A relay imposed 20 or 120 ms in each direction in 100 ms bins. One path grouped the longer delays into bursts. The other shuffled the same bins, except in the identical-delay runs. Messages queue in order, so actual delays can differ.</p></details>
+      <details><summary>Which runs can I compare?</summary><p>Each private network had four validators, two submitters and one observer. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">periodic experiment</a> used 72,000 payments at 10 and 190 payments/s. A separate decoder check added 34,200. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">follow-up</a> reused the four high-load schedules with five irregular bursts per schedule. It crossed two targets and two send orders, giving 16 runs and 136,800 payments. Those runs lasted 45 seconds with 1,000 classic operations per ledger and a local timing override. The ledger order view reuses 68,400 periodic and 136,800 irregular payments from the deadline view. The capacity and entry validator experiments used fresh 30-second runs with 68,400 and 91,200 payments respectively. The <a href="#transfer">model transfer test</a> uses new schedules and reuses earlier runs only for training.</p></details>
+      <details><summary>How far do the results generalize?</summary><p>A nine-second cycle could align with two 4.5-second ledgers. The irregular runs used both send orders, but the periodic comparison was recorded separately. Holding the batch size fixed changes forwarding allowance and nominal capacity per second when the target changes. Processes shared a host, and planned and actual send times differed under load. Many payments share a ledger. Repeated measurements within each schedule provide limited independent evidence. These data cannot establish a cause or predict public network performance.</p></details>
       <details><summary>How did reversing the order work?</summary><p>The bursty path went second in schedules 1300, 1301 and 1302 and first in 1303. In a reversed run, the paths exchanged slots within every adjacent pair of sends. The original and reversed runs used the same planned times. The balanced view combines these runs with equal weight. It uses the same records as the two individual orders.</p></details>
     </div>
   </section>
