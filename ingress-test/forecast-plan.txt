@@ -1,0 +1,24 @@
+Secondary offline check specified while the second series was starting,
+before opening measured outcomes from that series. The main test in design.txt
+takes precedence. This is a local plan, not an external registration.
+
+Target: fraction of pairs with exactly one payment within five seconds in
+planned seconds [18,30) of each run. Use [0,12) as history and leave a 6 s
+gap for deadlines. Check all input send times precede the test by at least
+5 seconds. A failed timing check stops the analysis. Treat historical success
+as known from observer timestamps. There was no live prediction service.
+
+Calibrate only on the 8 common-entry A/C runs (2400-2403). Test once on the
+16 distinct-entry runs (3500-3503). No reuse of suffix labels for tuning.
+Use the same four estimators for each arm:
+1. Constant: mean of the four training suffix rates for that arm.
+2. Marginal: history p*(1-q)+q*(1-p) from the two path success fractions.
+3. Time bins: mean of the same formula within each planned one-second bin.
+4. Paired: observed fraction of one-on-time pairs in history.
+Add the average training residual for the arm to each history-based estimate
+and clip to [0,1]. Compare absolute errors in percentage points.
+Primary diagnostic: error of Paired minus error of Time bins, averaged
+over both arms and both conditions within each held-out schedule.
+Use an exploratory t interval across the four differences. Report all four
+errors and both conditions. No claim of superiority from a point estimate.
+The 100-node transfer evaluation and other future records stay separate.

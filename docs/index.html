@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Do faster ledgers mean faster payments? · Ledger Payment Bench</title>
-<meta name="description" content="Compare 4.5 s and 5.0 s ledger targets on seven-node Stellar Core networks. Explore payment deadlines, send order and a matched capacity experiment.">
+<meta name="description" content="Compare 4.5 s and 5.0 s ledger targets on seven-node Stellar Core networks. Explore payment deadlines, send order, matched capacity and separate entry validators.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=2">
 <link rel="stylesheet" href="capacity.css?v=3">
+<link rel="stylesheet" href="ingress.css?v=4">
 <script defer src="data.js?v=2"></script>
 <script defer src="app.js?v=2"></script>
 <script defer src="capacity-data.js?v=3"></script>
 <script defer src="capacity.js?v=3"></script>
-<script defer src="order.js?v=3"></script>
+<script defer src="ingress-data.js?v=4"></script>
+<script defer src="ingress.js?v=4"></script>
+<script defer src="order.js?v=4"></script>
 </head>
 <body>
 <a class="skip" href="#explore">Skip to results</a>
@@ -31,6 +34,7 @@
     <a href="#deadlines" id="timing-tab" aria-current="page" aria-controls="timing-view"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3.5 2"/></svg>Payment deadlines</a>
     <a href="#order" id="order-tab" aria-controls="order-view"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h15m-4-4 4 4-4 4M18 14H3m4 4-4-4 4-4"/></svg>Ledger order</a>
     <a href="#capacity" id="capacity-tab" aria-controls="capacity-view" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16h16M4 12V8m6 4V3m6 9V6" stroke-width="2"/></svg>Capacity</a>
+    <a href="#ingress" id="ingress-tab" aria-controls="ingress-view" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="4" r="2"/><circle cx="16" cy="4" r="2"/><path d="M4 6v4l6 3 6-3V6m-6 7v5"/></svg>Entry validators</a>
   </nav>
   <div id="timing-view">
   <section class="interactive" aria-label="Payment timing explorer">
@@ -170,12 +174,70 @@
       <p>Each pair sent one payment per path to the same entry validator. We randomized the order so each path went first in exactly half the pairs per run. A separate process decoded the observer’s ledger records. The networks shared a host, so scheduling and queueing can affect the measurements.</p>
     </section>
   </div>
+  <div id="ingress-view" hidden>
+    <section class="interactive" aria-labelledby="ingress-title">
+      <div class="order-head">
+        <div><h2 id="ingress-title">Two paths, separate entry validators</h2>
+        <p>Do paired payments behave differently when their delay patterns match? We tested each configuration with two patterns, keeping the planned sends fixed.</p></div>
+        <div class="field"><label for="ingress-schedule">Schedule</label><select id="ingress-schedule"></select></div>
+      </div>
+      <div class="board">
+        <section class="ingress-plot" aria-labelledby="ingress-measure">
+          <div class="seg ingress-switch" role="group" aria-label="Measurement">
+            <button type="button" data-ingress-metric="split" aria-pressed="true">Split pairs</button>
+            <button type="button" data-ingress-metric="discordant" aria-pressed="false">One on time</button>
+            <button type="button" data-ingress-metric="hit" aria-pressed="false">5 s · actual send</button>
+            <button type="button" data-ingress-metric="planned_hit" aria-pressed="false">5 s · planned send</button>
+          </div>
+          <h3 id="ingress-measure"></h3>
+          <p id="ingress-definition"></p>
+          <div id="ingress-bars"></div>
+        </section>
+        <aside aria-live="polite" aria-atomic="true">
+          <div class="eyebrow">Difference in changes</div>
+          <div class="delta"><strong id="ingress-effect"></strong> <abbr title="percentage points">pp</abbr></div>
+          <p id="ingress-reading"></p>
+          <p id="ingress-interval"></p>
+          <div id="ingress-effects"></div>
+        </aside>
+      </div>
+      <div class="context"><strong>Same nominal rate.</strong> A allows 1,000 operations per 5.0 s ledger. C allows 900 per 4.5 s ledger. Both allow 200 operations/s on average. We calculate C − A for each delay condition, then subtract the identical-delay change from the contrasting-delay change. All differences use unrounded rates.</div>
+    </section>
+    <section class="block" aria-labelledby="ingress-results">
+      <div class="head"><h2 id="ingress-results">Paired changes by schedule</h2><button type="button" class="plain" id="ingress-csv">Export CSV</button></div>
+      <p id="ingress-summary"></p>
+      <div class="tablewrap"><table>
+        <caption id="ingress-caption" class="sr"></caption>
+        <thead><tr><th scope="col">Schedule</th><th scope="col">Contrasting<br>C − A</th><th scope="col">Identical<br>C − A</th><th scope="col">Difference</th></tr></thead>
+        <tbody id="ingress-rows"></tbody>
+      </table></div>
+      <p class="foot">Each schedule contributes one observation per column. “All” averages the four observations with equal weight. Descriptive 95% t intervals use three degrees of freedom. An interval spanning zero leaves the direction uncertain and does not establish equivalence. The CSV includes all four outcomes.</p>
+    </section>
+    <section class="block" aria-labelledby="ingress-method">
+      <div class="head"><h2 id="ingress-method">How the two paths differed</h2><a class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/ingress-test">Data &amp; code ↗</a></div>
+      <p><strong>Contrasting delays.</strong> One path received bursts of delay. The other received the same delays in shuffled order. <strong>Identical delays.</strong> Both paths received the same burst schedule. Queueing can still change the delays experienced by individual payments.</p>
+      <p>We ran four new schedules at 190 payments/s for 30 seconds. Each schedule covered two configurations and two delay conditions, giving 16 runs and 91,200 payments. Each path led exactly half the pairs in randomized order. The paths used different entry validators in every run.</p>
+      <p>Each private seven-node network ran on one host. A and C differ in both interval and batch size. The earlier single-entry experiment used other schedules, so comparing the two experiments cannot isolate the effect of changing the entry validators.</p>
+    </section>
+    <section class="block" id="forecast" hidden>
+      <div class="head"><h2>Does pairing help forecast missed deadlines?</h2>
+        <a class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/ingress-test/tables/forecast.csv">Run data ↗</a></div>
+      <p>A pair disagrees when exactly one payment meets the five-second deadline. We used the first 12 seconds of each run to estimate this share in its last 12 seconds, leaving a six-second gap. Only the eight earlier single-entry runs at matched rates were used to calibrate the forecasts.</p>
+      <div class="head forecast-options"><label for="forecast-condition">Test runs</label><select id="forecast-condition">
+        <option value="mean_absolute_errors_pp">Both conditions</option><option value="contrast">Contrasting delays</option><option value="identical">Identical delays</option>
+      </select></div>
+      <div id="forecast-bars" aria-live="polite"></div>
+      <p class="foot">Shorter bars mean less absolute error in percentage points. The constant uses earlier runs only. The next two estimates use separate path success rates over the full history or within each second. The last uses the actual payment pairs in that history.</p>
+      <p id="forecast-summary"></p>
+      <p class="foot">This is an offline comparison. Uncertainty reflects four local schedules. Read the <a href="https://github.com/tuanminhpham/ledger-payment-bench/blob/main/ingress-test/forecast-plan.txt">analysis plan</a> and <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/ingress-test">methods</a>.</p>
+    </section>
+  </div>
   <section class="block" id="method"><div class="head"><h2>How the pilot worked</h2><a id="method-source" class="plain" href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">Data &amp; code ↗</a></div>
     <div class="details">
-      <details open><summary>What counted as on time?</summary><p>Each payment had one classic operation. A nonvoting observer had to receive the complete ledger record by the selected deadline. We then matched the transaction hash and verified execution. The clock starts at actual client submission unless you select planned send in the capacity experiment. The denominator includes all attempts, including late ones. The measurement ends before any wallet notification.</p></details>
-      <details><summary>How did the two paths differ?</summary><p>In each private seven-node network, two submission nodes sent equal traffic to the same validator. A relay imposed 20 or 120 ms in each direction in 100 ms bins. One path grouped the longer delays into bursts. The other shuffled the same bins. The actual delays can differ because messages queue in order. We swapped the paths across trials.</p></details>
-      <details><summary>Which runs can I compare?</summary><p>Each private network had four validators, two submitters and one observer. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">periodic experiment</a> used 72,000 payments at 10 and 190 payments/s. A separate decoder check added 34,200. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">follow-up</a> reused the four high-load schedules with five irregular bursts per schedule. It crossed two targets and two send orders, giving 16 runs and 136,800 payments. Each run lasted 45 seconds with 1,000 classic operations per ledger and a local timing override.</p></details>
-      <details><summary>How far do the results generalize?</summary><p>A nine-second cycle could align with two 4.5-second ledgers. The irregular runs used both send orders, but the periodic comparison was recorded separately. The two targets also differ in forwarding allowance and nominal capacity per second. Processes shared a host, and planned and actual send times differed under load. Many payments share a ledger. The four schedules provide limited independent evidence. These data cannot establish a cause or predict public network performance.</p></details>
+      <details open><summary>What counted as on time?</summary><p>Each payment had one classic operation. A nonvoting observer had to receive the complete ledger record by the selected deadline. We then matched the transaction hash and verified execution. The clock starts at actual client submission unless you select planned send in the capacity or entry validator experiment. The denominator includes all attempts, including late ones. The measurement ends before any wallet notification.</p></details>
+      <details><summary>How did the two paths differ?</summary><p>Two submission nodes sent equal traffic through relays. They shared an entry validator in the first three views and used different entry validators in the fourth. A relay imposed 20 or 120 ms in each direction in 100 ms bins. One path grouped the longer delays into bursts. The other shuffled the same bins, except in the identical-delay runs. Messages queue in order, so actual delays can differ.</p></details>
+      <details><summary>Which runs can I compare?</summary><p>Each private network had four validators, two submitters and one observer. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/pilot">periodic experiment</a> used 72,000 payments at 10 and 190 payments/s. A separate decoder check added 34,200. The <a href="https://github.com/tuanminhpham/ledger-payment-bench/tree/main/crossover">follow-up</a> reused the four high-load schedules with five irregular bursts per schedule. It crossed two targets and two send orders, giving 16 runs and 136,800 payments. Those runs lasted 45 seconds with 1,000 classic operations per ledger and a local timing override. The ledger order view reuses 68,400 periodic and 136,800 irregular payments from the deadline view. The capacity and entry validator experiments used fresh 30-second runs with 68,400 and 91,200 payments respectively.</p></details>
+      <details><summary>How far do the results generalize?</summary><p>A nine-second cycle could align with two 4.5-second ledgers. The irregular runs used both send orders, but the periodic comparison was recorded separately. Holding the batch size fixed changes forwarding allowance and nominal capacity per second when the target changes. Processes shared a host, and planned and actual send times differed under load. Many payments share a ledger. The four schedules provide limited independent evidence. These data cannot establish a cause or predict public network performance.</p></details>
       <details><summary>How did reversing the order work?</summary><p>The bursty path went second in schedules 1300, 1301 and 1302 and first in 1303. In a reversed run, the paths exchanged slots within every adjacent pair of sends. The original and reversed runs used the same planned times. The balanced view combines these runs with equal weight. It uses the same records as the two individual orders.</p></details>
     </div>
   </section>

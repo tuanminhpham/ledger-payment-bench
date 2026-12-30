@@ -1,0 +1,82 @@
+#ingress-schedule{width:164px}
+#ingress-view .board{grid-template-columns:minmax(0,1fr) minmax(380px,36%)}
+.ingress-plot{padding:24px 28px;min-width:0}
+.ingress-switch{width:fit-content;max-width:100%}
+.ingress-switch button{font-size:13px;white-space:nowrap;padding:0 10px}
+.ingress-plot h3{font-size:17px;line-height:1.3;letter-spacing:-.02em;margin:20px 0 4px}
+#ingress-definition,#ingress-interval,#ingress-effects small,.ingress-arm small{color:var(--muted)}
+#ingress-definition,#ingress-interval{font-size:14px}
+#ingress-bars{display:grid;gap:17px;margin-top:16px}
+.ingress-group h4{font-size:14px;font-weight:650;margin:0 0 7px}
+.ingress-arm{display:grid;grid-template-columns:24px minmax(0,1fr) 64px 166px;align-items:center;gap:12px;margin:5px 0}
+.ingress-arm b{display:grid;place-items:center;color:white;background:var(--tint);border-radius:6px;font-size:13px;height:24px}
+.ingress-arm .rail{margin:0}
+.ingress-arm .rail div{background:var(--tint)}
+.ingress-arm strong,.ingress-arm small{text-align:right}
+.ingress-arm strong{font-size:16px;color:var(--tint);letter-spacing:-.02em}
+.ingress-arm small{font-size:12.5px}
+#ingress-view .delta{color:var(--blue)}
+#ingress-effect{font-size:clamp(42px,4.5vw,54px);line-height:1.3;letter-spacing:-.05em}
+#ingress-reading{font-size:15px;line-height:1.45;margin:3px 0 6px}
+#ingress-effects{margin-top:20px;display:grid;gap:13px}
+#ingress-effects>div{border-top:1px solid var(--rule);padding-top:12px}
+#ingress-effects .pairlabel{gap:8px;font-size:13px}
+#ingress-effects strong{white-space:nowrap;font-size:15px}
+#ingress-effects small{font-size:13px}
+@media(max-width:1040px){
+  .ingress-plot{padding:22px 18px}
+  #ingress-view .board{grid-template-columns:minmax(0,1fr) 332px}
+  .ingress-switch button{font-size:12px;padding:0 6px}
+  .ingress-arm{grid-template-columns:24px minmax(0,1fr) 58px 158px;gap:9px}
+  .ingress-arm strong{font-size:15px}
+  .ingress-arm small{font-size:12px}
+}
+@media(min-width:781px) and (max-width:900px),(max-width:550px){
+  .ingress-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;height:auto}
+  .ingress-switch button{padding:0 3px}
+  .ingress-arm{grid-template-columns:24px minmax(0,1fr) 60px;gap:1px 10px}
+  .ingress-arm small{grid-column:2/-1;text-align:left;font-size:11.5px}
+}
+@media(max-width:780px){
+  #ingress-view .board{grid-template-columns:1fr}
+  #ingress-effects{grid-template-columns:1fr 1fr;gap:18px}
+  #ingress-effects .pairlabel{align-items:start;flex-direction:column;gap:0}
+  #ingress-effects strong{font-size:18px}
+}
+@media(min-width:551px) and (max-width:780px){
+  .ingress-switch button{flex:none}
+}
+@media(max-width:690px){
+  .views.with-ingress{justify-content:space-between;gap:5px}
+  .views.with-ingress a{font-size:13px;gap:5px}
+  .views.with-ingress svg{width:16px;height:16px}
+}
+@media(max-width:550px){
+  .views.with-ingress{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .views.with-ingress a{justify-content:center;padding:8px 0}
+  .views.with-ingress a[aria-current]{background:#eaf0ff;border-radius:6px 6px 0 0}
+  .ingress-plot{padding:16px}
+  .ingress-plot h3{font-size:16px;margin-top:16px}
+  #ingress-definition,#ingress-reading,#ingress-interval{font-size:13px}
+  #ingress-effects{grid-template-columns:1fr;gap:10px}
+  #ingress-effects .pairlabel{flex-direction:row;align-items:center}
+  #ingress-effects strong{font-size:14px}
+  #ingress-effects small{font-size:12px}
+}
+@media(max-width:420px){
+  .views.with-ingress a{font-size:clamp(12px,3.4vw,13px)}
+  #ingress-view .tablewrap{margin:14px -6px 0}
+  #ingress-view .tablewrap th{padding:10px 2px}
+  #ingress-effects .pairlabel{font-size:12px}
+}
+@media(max-width:350px){
+  .ingress-plot{padding:14px 12px}
+  #ingress-effects .pairlabel{align-items:start;flex-direction:column;gap:0}
+}
+.forecast-options{justify-content:flex-start;margin:18px 0 14px;font-size:14px;font-weight:600}
+#forecast-bars>div{display:grid;grid-template-columns:145px 1fr 84px;align-items:center;gap:12px;font-size:14px;margin:13px 0}
+#forecast-bars>div>div{border-radius:5px;background:#e9eff6;overflow:hidden}
+#forecast-bars i{display:block;height:12px;background:#6582ac;border-radius:5px}
+#forecast-bars>div:last-child i{background:#204ccc}
+#forecast-bars strong{text-align:right}
+@media(max-width:550px){#forecast-bars>div{gap:7px;grid-template-columns:99px 1fr 63px;font-size:12px}.forecast-options{gap:8px}.forecast-options select{font-size:12px}}

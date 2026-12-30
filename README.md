@@ -1,6 +1,10 @@
 # Do faster ledgers mean faster payments?
 
-[Compare matched capacity](https://tuanminhpham.github.io/ledger-payment-bench/#capacity) · [Explore payment deadlines](https://tuanminhpham.github.io/ledger-payment-bench/) · [Compare ledger order](https://tuanminhpham.github.io/ledger-payment-bench/#order) · [Get the follow-up data](crossover/tables/) · [Reproduce the results](#reproduce-the-results)
+[Separate entry validators](https://tuanminhpham.github.io/ledger-payment-bench/#ingress) · [Compare matched capacity](https://tuanminhpham.github.io/ledger-payment-bench/#capacity) · [Explore payment deadlines](https://tuanminhpham.github.io/ledger-payment-bench/) · [Compare ledger order](https://tuanminhpham.github.io/ledger-payment-bench/#order) · [Get the follow-up data](crossover/tables/) · [Reproduce the results](#reproduce-the-results)
+
+**Two paths, two entry validators.** In the [latest 16 runs](ingress-test/FINDINGS.md), shortening the target at equal nominal capacity changed the split rate by **+1.54 pp** with contrasting delay traces and **+1.38 pp** with identical assigned delays. The difference was **+0.17 pp**. The exploratory 95% interval was −5.16 to +5.49 pp. Each estimate uses four paired schedules. We calculated differences before rounding.
+
+The [offline forecasting check](ingress-test/FINDINGS.md#can-earlier-measurements-predict-later-deadline-outcomes) uses the same measurements. The average from earlier runs had the lowest mean absolute error (1.75 pp). Paired history gave 3.22 pp and estimates by second gave 4.63 pp.
 
 **How much of the change survives a matched rate?** In [12 fresh runs](rate-test/FINDINGS.md) with 68,400 payments, shortening the target from 5.0 s to 4.5 s changed the share of payment pairs in different ledgers by **−2.03 pp** at the same ledger cap. At the same nominal rate of 200 classic operations/s, the change was **+0.18 pp**. Its exploratory 95% interval includes zero. Four short schedules cannot establish equivalence.
 
@@ -37,7 +41,7 @@ Across four schedule means, the exploratory 95% t interval was **−1.81 to +2.0
 
 ## What the measurements cover
 
-The repository contains 311,400 attempts across 48 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
+The repository contains 402,600 distinct attempts across 64 runs. The [separate-entry check](ingress-test/) contributes 91,200 payments in 16 runs. The [capacity comparison](rate-test/) accounts for 68,400 attempts in 12 runs. The [original pilot](pilot/README.md) includes 72,000 main and 34,200 diagnostic payments. The [follow-up](crossover/README.md) adds 16 runs with four matched 45-second schedules. It reuses the original arrivals and replaces the nine-second cycle with five irregular bursts per schedule.
 
 Payments sharing a ledger are dependent. Four networks ran concurrently on one host in each follow-up schedule. Dispatch lag varied. The periodic baseline was recorded separately, and keeping a cap of 1,000 operations per ledger changes nominal capacity per second when the target changes. These measurements cannot isolate a single cause or predict public-network performance.
 
@@ -49,6 +53,8 @@ Run these offline checks from the repository root with Python 3.12 and the stand
 python3 pilot/reproduce.py
 (cd crossover && python3 verify_tables.py)
 python3 rate-test/reproduce.py
+python3 ingress-test/reproduce.py
+python3 ingress-test/forecast.py
 ```
 
 The checks verify file integrity, reconcile successful transactions with the recorded execution audits and recompute the reported statistics. To run new private networks, follow the [original instructions](pilot/README.md#run-a-fresh-experiment) or [follow-up instructions](crossover/README.md#optional-fresh-experiment). Keep generated node credentials and raw logs local.
@@ -61,7 +67,8 @@ Rebuild [the demo data](tools/build_demo_data.py) from the payment archives, mat
 python3 tools/build_demo_data.py
 python3 tools/verify_demo.py
 python3 tools/build_capacity.py
+python3 tools/build_ingress.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. Each view exports its own CSV.
+Open [the local demo](http://127.0.0.1:8000/). In **Payment deadlines**, choose an experiment, delay pattern and schedule. Move the deadline between one and eight seconds. In **Ledger order**, compare the original and reversed sends, inspect paired counts and view the two delay traces. In **Capacity**, compare a fixed cap with a matched nominal service rate. In **Entry validators**, compare distinct or identical delay assignments and inspect the forecast errors. Each view exports its own CSV.

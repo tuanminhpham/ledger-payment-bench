@@ -1,0 +1,15 @@
+Entry validator and common-delay check. Protocol fixed before the runs.
+Four fresh seed blocks (3500,3501,3502,3503). Each includes four concurrent networks:
+A=5000 ms and 1000 classic operations, C=4500 ms and 900 classic operations,
+each with contrast (bursts versus shuffled bins) or identical (both paths with
+the same assigned burst trace). Submitters connect to validators 0 and 1.
+Each test has 5700 payments in 30 s at 190/s, first slots randomized and balanced.
+The primary diagnostic is [split(C)-split(A)] for contrast minus that difference
+for identical. Negative indicates a larger reduction for contrasting delays.
+Report both component contrasts, split counts, actual and scheduled five-second
+success, signed gaps, and the fraction with exactly one payment on time.
+Use one value per seed and descriptive t intervals across the four seeds (df 3).
+Keep all outcomes, check effective ledger caps, verify transactions against XDR.
+The earlier common-validator series is contextual only. Independent draws, host
+load and validator routing change together between series. The two-entry series
+cannot identify an effect of topology alone or demonstrate Mainnet performance.
